@@ -23,7 +23,7 @@ import json
 # 1. ENVIRONMENT VARIABLES
 # ==================================================
 
-load_dotenv()
+load_dotenv(dotenv_path=r"..\.env")
 
 DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
 DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")

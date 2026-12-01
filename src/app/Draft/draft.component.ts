@@ -5,7 +5,7 @@ import { PokedexService } from '../services/pokedex.service';
 import { Team } from './Team/team.model';
 import { Pokemon } from '../classes/Pokemon'; 
 import { FormsModule } from '@angular/forms';
-
+import { TeamService } from './Team/team.service';
 @Component({
   selector: 'app-draft',
   standalone: true,
@@ -14,36 +14,12 @@ import { FormsModule } from '@angular/forms';
 })
 
 export class DraftComponent implements OnInit {
+  teams: Team[] = [];
 
-  teams: Team[] = [
-    { name: 'Santa Barbara Snom', pokemon: [], expanded: false },
-    { name: 'Minnesota Golden Bidoof', pokemon: [], expanded: false },
-    { name: 'Dragonairs Dad', pokemon: [], expanded: false },
-    { name: 'The Biggest Snepcineroar Fan', pokemon: [], expanded: false },
-    { name: 'The Scovillain Scourgers', pokemon: [], expanded: false },
-    { name: 'The Tampa Bay Lanturns', pokemon: [], expanded: false },
-    { name: 'The Orlando Oshawotts', pokemon: [], expanded: false },
-    { name: 'Jonas B', pokemon: [], expanded: false },
-    { name: 'EliteFourInch', pokemon: [], expanded: false },
-    { name: 'Jack R', pokemon: [], expanded: false }
-  ];
-  
-  tierOrder: string[] = [
-    'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU',
-    'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'
-  ];
-
-  pokemonPool: Pokemon[] = [];
-  loading = true;
-  error: string | null = null;
-
-  // Accordion state
-  tierExpanded: { [tier: string]: boolean } = {};
-
-  constructor(private pokedexService: PokedexService) {}
+  constructor(private teamService: TeamService, private pokedexService: PokedexService ) {}
 
   ngOnInit(): void {
-    // Load Pokemon data from the service
+    this.loadTeams();
     this.pokedexService.loadPokedex().subscribe({
       next: (pokedex) => {
         this.pokemonPool = pokedex.pokemons;
@@ -57,6 +33,34 @@ export class DraftComponent implements OnInit {
       }
     });
   }
+  
+  loadTeams(): void {
+    this.teamService.getTeams().subscribe({
+      next: (response) => {
+        this.teams = response.teams.map(team => ({
+          name: team.name,
+          pokemon: [],
+          expanded: false
+        }));
+      },
+      error: (error) => {
+        console.error('Error retrieving teams:', error);
+      }
+    });
+  }
+  
+  tierOrder: string[] = [
+    'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU',
+    'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'
+  ];
+
+  pokemonPool: Pokemon[] = [];
+  loading = true;
+  error: string | null = null;
+
+  // Accordion state
+  tierExpanded: { [tier: string]: boolean } = {};
+
 
   toggleTier(tier: string) {
     this.tierExpanded[tier] = !this.tierExpanded[tier];

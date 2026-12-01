@@ -160,3 +160,37 @@ def get_team(discord_id: str):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+
+# ==================================================
+# 7. Retreive All Team Info 
+# ==================================================
+@app.get("/teams")
+def get_all_teams():
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT DISTINCT team_name
+            FROM Team_Info
+            WHERE team_name IS NOT NULL
+              AND team_name != ''
+            ORDER BY team_name
+        """)
+
+        teams = cursor.fetchall()
+
+        return {
+            "teams": [
+                {
+                    "name": team["team_name"]
+                }
+                for team in teams
+            ]
+        }
+
+    finally:
+        cursor.close()
+        connection.close()

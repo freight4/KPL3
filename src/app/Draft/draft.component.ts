@@ -6,6 +6,7 @@ import { Team } from './Team/team.model';
 import { Pokemon } from '../classes/Pokemon'; 
 import { FormsModule } from '@angular/forms';
 import { TeamService } from './Team/team.service';
+import { UserService } from '../User/user';
 @Component({
   selector: 'app-draft',
   standalone: true,
@@ -16,7 +17,11 @@ import { TeamService } from './Team/team.service';
 export class DraftComponent implements OnInit {
   teams: Team[] = [];
 
-  constructor(private teamService: TeamService, private pokedexService: PokedexService ) {}
+  constructor(
+    private teamService: TeamService, 
+    private pokedexService: PokedexService,
+    public userService: UserService
+  ) {}
 
   ngOnInit(): void {
     this.loadTeams();
@@ -138,27 +143,48 @@ export class DraftComponent implements OnInit {
     );
   }
 
-  draftPokemonByName(p: Pokemon, teamName: string) {
-    const team = this.teams.find(t => t.name === teamName);
-    if (!team) return;
+  draftPokemonByName(p: Pokemon) {
 
-    if (team.pokemon.length >= 8) {
-      alert(`Each team can have a maximum of 8 Pokémon.`);
+  // Get the authenticated user's team
+  const teamName = this.userService.teamName;
+  const teamRole = this.userService.role;
+  if (!teamName || teamRole === 'Guest') {
+    alert('You must be logged in with a team to draft Pokémon.');
+    return;
+  }
+
+  // Find the user's team
+  const team = this.teams.find(t => t.name === teamName || teamRole === 'Admin');
+
+  if (!team) {
+    alert('Your team could not be found.');
+    return;
+  }
+
+  // Maximum 8 Pokémon per team
+  if (team.pokemon.length >= 8) {
+    alert('Each team can have a maximum of 8 Pokémon.');
+    return;
+  }
+
+  // Prevent duplicates
+  if (this.isDrafted(p)) return;
+
+  // Maximum 2 OU/UUBL Pokémon
+  if (['OU', 'UUBL'].includes(p.tier)) {
+    const count = team.pokemon.filter(
+      poke => ['OU', 'UUBL'].includes(poke.tier)
+    ).length;
+
+    if (count >= 2) {
+      alert('Each team can have a maximum of 2 Pokémon from OU or UUBL tiers.');
       return;
     }
-
-    if (this.isDrafted(p)) return;
-
-    if (['OU', 'UUBL'].includes(p.tier)) {
-      const count = team.pokemon.filter(poke => ['OU', 'UUBL'].includes(poke.tier)).length;
-      if (count >= 2) {
-        alert(`Each team can have a maximum of 2 Pokémon from OU or UUBL tiers.`);
-        return;
-      }
-    }
-
-    team.pokemon.push(p);
   }
+
+  // Add Pokémon to authenticated user's team
+  team.pokemon.push(p);
+}
 
   // Snake draft
   snakeDraftOrder: Team[] = [];

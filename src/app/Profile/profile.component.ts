@@ -29,6 +29,9 @@ export class ProfileComponent {
     return this.userService.discordName;
   }
 
+  get role() {
+    return this.userService.role;
+  }
  
 
   viewProfile() {

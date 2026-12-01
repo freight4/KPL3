@@ -235,6 +235,7 @@ async def discord_callback(request: Request):
         "discord_name": user_profile_name,
         "email": user_email,
         "team_name": team.get("team_name"),
+        "role": team.get("role"),
         "is_new_user": team.get("is_new_user")
     }
 

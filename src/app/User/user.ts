@@ -10,6 +10,7 @@ export class UserService {
 
   teamName = '';
   discordName = '';
+  role = '';
 
   private API_URL = 'http://localhost:8000';
 
@@ -19,12 +20,14 @@ export class UserService {
   setGuest() {
     this.teamName = 'Guest';
     this.discordName = 'Guest';
+    this.role = 'Guest'
   }
 
   // Store Discord Information
   setDiscordInfo(response: any) {
     this.teamName = response.team_name || '';
     this.discordName = response.discord_name || '';
+    this.role = response.role || '';
   }
 
   // Save New Team Name

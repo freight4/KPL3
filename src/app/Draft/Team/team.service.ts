@@ -19,4 +19,21 @@ export class TeamService {
       `${this.apiUrl}/teams`
     );
   }
+
+  saveDraftPick(dexNumber: number): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/draft/pick`,
+      { dex_number: dexNumber },
+      { withCredentials: true }
+    );
+  }
+
+
+  deleteDraftPick(dexNumber: number): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/draft/delete_pick`,
+      { dex_number: dexNumber },
+      { withCredentials: true }
+    );
+  }
 }

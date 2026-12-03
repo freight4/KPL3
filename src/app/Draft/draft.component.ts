@@ -72,7 +72,16 @@ export class DraftComponent implements OnInit {
   }
 
   removePokemon(team: Team, pokemon: Pokemon) {
-    team.pokemon = team.pokemon.filter(p => p.name !== pokemon.name);
+    this.teamService.deleteDraftPick(pokemon.num).subscribe({
+    next: () => {
+      team.pokemon = team.pokemon.filter(
+        p => p.num !== pokemon.num
+      );
+    },
+    error: (err) => {
+      console.error('Error deleting Pokémon:', err);
+      }
+    });
   }
   
   filterPokemonByName(pokemon: Pokemon[]): Pokemon[] {
@@ -154,7 +163,7 @@ export class DraftComponent implements OnInit {
   }
 
   // Find the user's team
-  const team = this.teams.find(t => t.name === teamName || teamRole === 'Admin');
+  const team = this.teams.find(t => t.name === teamName);
 
   if (!team) {
     alert('Your team could not be found.');
@@ -184,6 +193,22 @@ export class DraftComponent implements OnInit {
 
   // Add Pokémon to authenticated user's team
   team.pokemon.push(p);
+  //save to DB 
+  this.teamService.saveDraftPick(p.num).subscribe({
+    next: (response) => {
+      console.log('Successfully saved draft pick:', response);
+    },
+    error: (error) => {
+      console.error('Error saving draft pick:', error);
+
+      // Roll back local change if API fails
+      team.pokemon = team.pokemon.filter(
+        pokemon => pokemon.name !== p.name
+      );
+
+      alert('Unable to save your draft pick. Please try again.');
+    }
+  });
 }
 
   // Snake draft

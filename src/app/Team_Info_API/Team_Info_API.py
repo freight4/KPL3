@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 
 import mysql.connector
 
+from fastapi import APIRouter, Request, HTTPException
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -17,68 +18,33 @@ import time
 from fastapi.responses import HTMLResponse
 import json
 
-
-
+from config import (
+    DISCORD_CLIENT_ID,
+    DISCORD_CLIENT_SECRET,
+    DISCORD_REDIRECT_URI,
+    KPL_DB_HOST,
+    KPL_DB_USERNAME,
+    KPL_DB_PASSWORD
+)
 # ==================================================
 # 1. ENVIRONMENT VARIABLES
 # ==================================================
 
-load_dotenv(dotenv_path=r"..\.env")
 
-DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
-DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
-DISCORD_REDIRECT_URI = os.getenv("DISCORD_REDIRECT_URI")
-
-SESSION_SECRET = os.getenv("SESSION_SECRET")
-
-FRONTEND_URL = os.getenv(
-    "FRONTEND_URL",
-    "http://localhost:8501"
-)
 
 required_variables = {
     "DISCORD_CLIENT_ID": DISCORD_CLIENT_ID,
     "DISCORD_CLIENT_SECRET": DISCORD_CLIENT_SECRET,
-    "DISCORD_REDIRECT_URI": DISCORD_REDIRECT_URI,
-    "SESSION_SECRET": SESSION_SECRET
+    "DISCORD_REDIRECT_URI": DISCORD_REDIRECT_URI
 }
 
-missing = [
-    name for name, value in required_variables.items()
-    if not value
-]
-
-if missing:
-    raise RuntimeError(
-        f"Missing environment variables: {', '.join(missing)}"
-    )
 
 
 # ==================================================
-# 2. FASTAPI CONFIGURATION
+# 2. ROUTER CONFIGURATION
 # ==================================================
 
-app = FastAPI(title="KPL Team Info")
-login_tickets = {}
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=SESSION_SECRET,
-    session_cookie="kpl_session",
-    same_site="lax",
-    https_only=False,  # Local HTTP development only
-    max_age=604800
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8501",
-        "http://localhost:4200"
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"]
-)
+router = APIRouter()
 
 
 # ==================================================
@@ -150,7 +116,7 @@ def retreive_team_info(discord_id:str):
 
 
 
-@app.get("/team_info/{discord_id}")
+@router.get("/team_info/{discord_id}")
 def get_team(discord_id: str):
     try:
         team = retreive_team_info(discord_id)
@@ -166,18 +132,18 @@ def get_team(discord_id: str):
 # ==================================================
 # 7. Retreive All Team Info 
 # ==================================================
-@app.get("/teams")
+@router.get("/teams")
 def get_all_teams():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
     try:
         cursor.execute("""
-            SELECT DISTINCT team_name
-            FROM Team_Info
-            WHERE team_name IS NOT NULL
-              AND team_name != ''
-            ORDER BY team_name
+            SELECT DISTINCT t.team_name
+            FROM Team_Info t
+            WHERE t.team_name IS NOT NULL
+              AND t.team_name != ''
+            ORDER BY t.team_name
         """)
 
         teams = cursor.fetchall()

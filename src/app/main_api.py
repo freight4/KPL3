@@ -1,15 +1,14 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 import os
 from pathlib import Path
-from dotenv import load_dotenv
 from Discord_API.Discord_API import router as discord_auth_router
 from Draft.draft_api import router as draft_router
 from Team_Info_API.Team_Info_API import router as team_router
 from config import SESSION_SECRET
-
+from websocket_manager import manager
 
 
 
@@ -37,6 +36,19 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+
+# WebSocket Endpoint
+@app.websocket("/ws/draft")
+async def draft_websocket(websocket: WebSocket):
+
+    await manager.connect(websocket)
+
+    try:
+        while True:
+            await websocket.receive_text()
+
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
 
 # Register APIs
 app.include_router(discord_auth_router)

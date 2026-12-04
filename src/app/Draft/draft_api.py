@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request, HTTPException
 from dotenv import load_dotenv
 
 from .draft_schema import DraftPickRequest
+from websocket_manager import manager
 
 from config import (
     DISCORD_CLIENT_ID,
@@ -41,6 +42,7 @@ def get_db_connection():
 # 3. SAVE DRAFT PICK
 # ==================================================
 
+
 @router.post("/draft/pick")
 async def save_draft_pick(
     request: Request,
@@ -66,7 +68,7 @@ async def save_draft_pick(
         # Check user's role in Team_Info
         cursor.execute(
             """
-            SELECT role
+            SELECT role, team_name
             FROM Team_Info
             WHERE discord_id = %s
             """,
@@ -98,6 +100,14 @@ async def save_draft_pick(
 
         connection.commit()
 
+        # Broadcast draft pick to all connected users
+        await manager.broadcast({
+            "action": "pokemon_drafted",
+            "discord_id": discord_id,
+            "team_name": db_user["team_name"],
+            "dex_number": pick.dex_number
+        })
+
         return {
             "success": True,
             "discord_id": discord_id,
@@ -114,10 +124,10 @@ async def save_draft_pick(
         connection.close()
 
 
-
 # ==================================================
 # 4. DELETE DRAFT PICK
 # ==================================================
+
 
 @router.post("/draft/delete_pick")
 async def delete_draft_pick(
@@ -190,3 +200,67 @@ async def delete_draft_pick(
     finally:
         cursor.close()
         connection.close()
+
+
+        ###########
+def retreive_team_info():
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            """
+            SELECT
+                t.discord_id,
+                t.dex_number,
+                p.pokemon_Name,
+                ti.team_name
+            FROM Team t
+            INNER JOIN Pokemon p
+                ON t.dex_number = p.dex_number
+            INNER JOIN Team_Info ti
+                ON ti.discord_id = t.discord_id
+            ORDER BY ti.team_name, t.dex_number
+            """
+        )
+
+        rows = cursor.fetchall()
+
+        # Group drafted Pokemon by team
+        drafted_teams = {}
+
+        for row in rows:
+
+            team_name = row["team_name"]
+
+            if team_name not in drafted_teams:
+                drafted_teams[team_name] = []
+
+            drafted_teams[team_name].append({
+                "discord_id": row["discord_id"],
+                "dex_number": row["dex_number"],
+                "pokemon_Name": row["pokemon_Name"]
+            })
+
+        return drafted_teams
+
+    finally:
+        cursor.close()
+        connection.close()
+
+@router.get("/draft/teams")
+def get_drafted_teams():
+
+    try:
+        teams = retreive_team_info()
+
+        return {
+            "success": True,
+            "teams": teams
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )

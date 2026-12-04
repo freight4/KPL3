@@ -85,36 +85,67 @@ def get_db_connection():
 # ==================================================
 # 5. Retreive All Team Info 
 # ==================================================
-
-def retreive_team_info(discord_id:str):
+def retreive_team_info():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
     try:
         cursor.execute(
             """
-            SELECT 
-            p.pokemon_Name
+            SELECT
+                t.discord_id,
+                t.dex_number,
+                p.pokemon_Name,
+                ti.team_name
             FROM Team t
             INNER JOIN Pokemon p
                 ON t.dex_number = p.dex_number
-            WHERE t.discord_id = %s
-            """,
-            (discord_id,)
+            INNER JOIN Team_Info ti
+                ON ti.discord_id = t.discord_id
+            ORDER BY ti.team_name, t.dex_number
+            """
         )
 
-        team = cursor.fetchall()
+        rows = cursor.fetchall()
 
-        if not team:
-            raise Exception("Unable to retrieve team information.")
+        # Group drafted Pokemon by team
+        drafted_teams = {}
 
-        return team
+        for row in rows:
+
+            team_name = row["team_name"]
+
+            if team_name not in drafted_teams:
+                drafted_teams[team_name] = []
+
+            drafted_teams[team_name].append({
+                "discord_id": row["discord_id"],
+                "dex_number": row["dex_number"],
+                "pokemon_Name": row["pokemon_Name"]
+            })
+
+        return drafted_teams
 
     finally:
         cursor.close()
         connection.close()
 
+@router.get("/teams_pokemon")
+def get_drafted_teams():
 
+    try:
+        teams = retreive_team_info()
+
+        return {
+            "success": True,
+            "teams": teams
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
 
 @router.get("/team_info/{discord_id}")
 def get_team(discord_id: str):

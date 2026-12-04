@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { PokedexService } from '../services/pokedex.service';
@@ -7,6 +7,8 @@ import { Pokemon } from '../classes/Pokemon';
 import { FormsModule } from '@angular/forms';
 import { TeamService } from './Team/team.service';
 import { UserService } from '../User/user';
+import { interval, Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-draft',
   standalone: true,
@@ -14,30 +16,73 @@ import { UserService } from '../User/user';
   templateUrl: './draft.component.html'
 })
 
-export class DraftComponent implements OnInit {
+export class DraftComponent implements OnInit, OnDestroy {
+
   teams: Team[] = [];
 
+  private draftPollingSubscription?: Subscription;
+
   constructor(
-    private teamService: TeamService, 
+    private teamService: TeamService,
     private pokedexService: PokedexService,
     public userService: UserService
   ) {}
 
   ngOnInit(): void {
-    this.loadTeams();
-    this.pokedexService.loadPokedex().subscribe({
-      next: (pokedex) => {
-        this.pokemonPool = pokedex.pokemons;
-        this.loading = false;
-        console.log(`✅ Loaded ${this.pokemonPool.length} Pokemon for draft`);
-      },
-      error: (err) => {
-        console.error('❌ Error loading Pokemon:', err);
-        this.error = err.message || 'Failed to load Pokemon data';
-        this.loading = false;
-      }
-    });
-  }
+
+  // Establish WebSocket connection
+  this.teamService.connectToDraft();
+
+  // Listen for live draft updates
+  this.teamService.draftUpdates$.subscribe(update => {
+
+    if (
+      update.action === 'pokemon_drafted' ||
+      update.action === 'pokemon_removed'
+    ) {
+      console.log('Draft updated:', update);
+      this.loadDraftedTeams();
+    }
+
+  });
+
+  // Load teams
+  this.loadTeams();
+
+  // Load complete Pokedex
+  this.pokedexService.loadPokedex().subscribe({
+    next: (pokedex) => {
+
+      this.pokemonPool = pokedex.pokemons;
+      this.loading = false;
+
+      console.log(`✅ Loaded ${this.pokemonPool.length} Pokemon for draft`);
+
+      // Load existing drafted Pokemon after Pokedex is available
+      this.loadDraftedTeams();
+
+      // Start polling every 10 seconds
+      this.draftPollingSubscription = interval(10000).subscribe(() => {
+        console.log('🔄 Refreshing drafted Pokemon...');
+        this.loadDraftedTeams();
+      });
+
+    },
+    error: (err) => {
+      console.error('❌ Error loading Pokemon:', err);
+      this.error = err.message || 'Failed to load Pokemon data';
+      this.loading = false;
+    }
+  });
+
+}
+
+ngOnDestroy(): void {
+  this.draftPollingSubscription?.unsubscribe();
+  this.teamService.disconnectFromDraft();
+
+  console.log('Stopped draft polling and disconnected WebSocket.');
+}
   
   loadTeams(): void {
     this.teamService.getTeams().subscribe({
@@ -152,6 +197,8 @@ export class DraftComponent implements OnInit {
     );
   }
 
+  
+
   draftPokemonByName(p: Pokemon) {
 
   // Get the authenticated user's team
@@ -191,8 +238,6 @@ export class DraftComponent implements OnInit {
     }
   }
 
-  // Add Pokémon to authenticated user's team
-  team.pokemon.push(p);
   //save to DB 
   this.teamService.saveDraftPick(p.num).subscribe({
     next: (response) => {
@@ -209,6 +254,93 @@ export class DraftComponent implements OnInit {
       alert('Unable to save your draft pick. Please try again.');
     }
   });
+  }
+
+  loadDraftedTeams(): void {
+
+  console.log('\n========== LOADING DRAFTED TEAMS ==========');
+
+  console.log('Current frontend teams:', this.teams);
+  console.log('Pokemon pool size:', this.pokemonPool.length);
+
+  this.teamService.getDraftedTeams().subscribe({
+
+    next: (response) => {
+
+      console.log('\n========== API RESPONSE ==========');
+      console.log('Full API response:', response);
+      console.log('API success:', response.success);
+      console.log('API team names:', Object.keys(response.teams || {}));
+      console.log('Angular team names:', this.teams.map(team => team.name));
+
+      if (!response.teams) {
+        console.error('ERROR: API response does not contain a teams object.');
+        return;
+      }
+
+      this.teams.forEach(team => {
+
+        console.log(`\n========== PROCESSING TEAM: ${team.name} ==========`);
+
+        // Retrieve drafted Pokemon for this team
+        const draftedPokemon = response.teams[team.name] || [];
+
+        console.log('API data for this team:', response.teams[team.name]);
+        console.log('Drafted Pokemon array:', draftedPokemon);
+        console.log('Drafted Pokemon count:', draftedPokemon.length);
+
+        // Match database Pokemon against the frontend Pokedex
+        team.pokemon = draftedPokemon
+          .map((poke: any): Pokemon | undefined => {
+
+            console.log('\nMatching Pokemon:');
+            console.log('Database Dex Number:', poke.dex_number);
+            console.log('Database Pokemon Name:', poke.pokemon_Name);
+
+            const matchedPokemon = this.pokemonPool.find(
+              (p: Pokemon) =>
+                Number(p.num) === Number(poke.dex_number)
+            );
+
+            if (!matchedPokemon) {
+              console.warn(
+                `WARNING: No Pokemon found in Pokedex for Dex Number ${poke.dex_number}`
+              );
+            } else {
+              console.log('Successfully matched Pokemon:', matchedPokemon.name);
+            }
+
+            return matchedPokemon;
+          })
+          .filter(
+            (p: Pokemon | undefined): p is Pokemon =>
+              p !== undefined
+          );
+
+        console.log(`Final Pokemon assigned to ${team.name}:`, team.pokemon);
+        console.log(`Final Pokemon count: ${team.pokemon.length}`);
+
+      });
+
+      console.log('\n========== FINAL TEAM RESULTS ==========');
+      console.log(this.teams);
+      console.log('========== DRAFT LOADING COMPLETE ==========\n');
+
+    },
+
+    error: (error) => {
+
+      console.error('\n========== DRAFT API ERROR ==========');
+      console.error('Unable to load drafted teams:', error);
+      console.error('HTTP status:', error.status);
+      console.error('Error message:', error.message);
+      console.error('Backend response:', error.error);
+      console.error('=====================================\n');
+
+    }
+
+  });
+
 }
 
   // Snake draft

@@ -47,6 +47,9 @@ export class Pokemon {
   baseStats: Record<string, number>;
   isTeraCaptain: boolean;
   abilityDefenses: Record<string, number>;
+  format_name: string;
+  draft_season: string;
+  tier_custom: string;
 
 
   constructor(species: any) {
@@ -81,6 +84,9 @@ export class Pokemon {
 
     this.isTeraCaptain = false;
     this.abilityDefenses = {};
+    this.format_name = species.format_name ?? "";
+    this.draft_season = species.draft_season ?? "";
+    this.tier_custom = species.tier_custom ?? "";
   }
 
 

@@ -55,3 +55,26 @@ region =  the region our container is in (keep the same always)
 service-name = the container built on AWS (keep the same, if you are to change consult with Dev first)
 label = the name of the docker image your trying to push
 image = the exact name and the version of the image you are trying to push 
+
+
+
+========================================
+    First-Time Setup (Install Dependencies)
+========================================
+node_modules folders are NOT committed to git. After cloning the repo (or pulling
+changes to package.json), install them in BOTH places:
+
+Step 1: Root app (Angular)
+cd <repo root>
+npm install
+
+Step 2: Data generation scripts
+cd scripts
+npm install
+
+Notes:
+- Use `npm ci` instead of `npm install` for an exact install from package-lock.json.
+- To regenerate Pokemon data afterwards: cd scripts && npm run generate
+  (this overwrites src/app/outputs/current/ - only run it when you intend to update data)
+- If npm fails with EPERM on Windows, close VS Code / pause antivirus, delete the
+  node_modules folder, and run the install again.

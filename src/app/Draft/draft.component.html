@@ -232,7 +232,7 @@ class="hide-scrollbar"
                 <option *ngFor="let team of teams" [value]="team.name">{{ team.name }}</option>
               </select>
               <button
-                (click)="draftPokemonByName(p, selectedTeam.value)"
+                (click)="draftPokemonByName(p)"
                 style="padding:4px 8px;"
                 [disabled]="isDrafted(p)">
                 Add

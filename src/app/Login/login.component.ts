@@ -76,6 +76,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
         console.log('Team Name:', this.userService.teamName);
         console.log('Discord Name:', this.userService.discordName);
+        console.log('Role:', this.userService.role);
 
         this.isSaving = false;
         this.router.navigateByUrl('/draft');

@@ -157,20 +157,50 @@ Copy-Item -Recurse C:\Users\Kyle\Documents\GitHub\KPL3-main\env C:\Users\Kyle\Do
 Until `KPL3-main` has this branch merged, its env files are still in the old spots
 (`src/app/Database/.env`, `src/app/Discord_API/.env`): move them into `env/` after the merge.
 
-## Push the feature / open a PR
+## Push the feature / open a PR (against main_4)
+
+### 1. Check what goes in, then push
 ```powershell
-cd ..\KPL3-feature
-git push -u origin showdown_api_2
-gh pr create --base main_4 --head showdown_api_2
+cd C:\Users\Kyle\Documents\GitHub\KPL3-feature
+git status -sb                           # nothing important left uncommitted or untracked
+git log --oneline main_4..showdown_api_2 # the commits the PR will contain
+git push -u origin showdown_api_2        # -u only the first time; later just: git push
 ```
-`gh` (GitHub CLI) is not installed on this machine. Without it, open the link that
-`git push` prints (`https://github.com/freight4/KPL3/pull/new/showdown_api_2`), or go to
-the repo's Pull requests tab -> New pull request. Either way:
-- Set **base** to `main_4` (not `main`) and **compare** to `showdown_api_2`.
-- The big text box is the PR description: put the summary paragraph there (what changed
-  and why, what to run after merging, e.g. DB migrations and env files).
-- With `gh`, pass it with `--title "..." --body "..."` or `--body-file pr.md`.
-- To edit the description later: the "..." menu on the description -> Edit.
+Never commit `env/` (it is gitignored) or `__pycache__` / `.pyc` files.
+
+### 2. Open the PR
+`gh` (GitHub CLI) is not installed on this machine, so use the browser:
+1. Open the link `git push` prints, `https://github.com/freight4/KPL3/pull/new/showdown_api_2`
+   (or repo -> Pull requests -> New pull request).
+2. Set **base: `main_4`** (NOT `main`) and **compare: `showdown_api_2`**.
+3. Fill in the **title** (one line: what the PR does).
+4. Paste the explanation paragraph into the big **description** box (template below).
+5. Click Create pull request. To change the description later: "..." on it -> Edit.
+
+With `gh` installed it is one command:
+```powershell
+gh pr create --base main_4 --head showdown_api_2 --title "..." --body-file pr.md
+```
+
+### 3. What goes in the description
+One paragraph on what changed and why, then a line on anything the reviewer or the next
+person to pull must do. Say "nothing" when nothing is needed, so they don't have to guess.
+
+Write each block as one unwrapped line: GitHub keeps hard line breaks in PR descriptions.
+
+Template:
+```
+<What changed, in plain words: the main idea first, then the notable pieces.>
+
+**To run after merging:** <commands or steps, or "nothing">
+```
+
+Example (the Pokemon-to-MySQL PR):
+```
+This PR moves Pokemon data out of static JSON and into MySQL, and keys everything by a unique pokemon_id (dex number plus forme, e.g. 6_Mega-X) instead of the dex number alone. The Pokemon table is now per season and stores every field on the Pokemon object, including a new is_mega flag from Showdown. Draft picks in Team use the same id, and the app loads the pool from a new GET /pokemon?season= endpoint. All data tooling (the generate script, per-season outputs, sprites, DB schema, migrations and loader) now lives in scripts/, and the backend env files moved to a git-ignored env/ folder at the repo root.
+
+**To run after merging:** no database migrations are needed, because they were already run on the shared database. Only move your own env files into env/ (database.env and discord.env).
+```
 
 ## After the feature PR is merged
 ```powershell

@@ -34,69 +34,26 @@ Outside this folder:
 
 ## Workflow
 
+### Rebuild the outputs (day to day)
+
+Run these from the repo root unless a step says otherwise. Steps 3 and 5 overwrite tracked files or database rows, so do them on purpose.
+
 1. **Install dependencies** (first time, and after changing the Showdown commit): `cd scripts && npm install`. This also builds Showdown (see below), so it takes about a minute.
-2. **Generate a season:** `npm run generate -- s4` (or `npm run generate:s4`). Writes `outputs/s4/`, overwriting what's there.
-3. **Load it into MySQL** from the repo root: `python scripts/db/load_pokemon.py s4`. This replaces that season's rows. `--dry-run` only validates the JSON.
-4. **Publish its sprites:** `npm run publish-sprites -- s4`. This clears `public/sprite_folder/sprites/` and copies in only the sprites that season uses, then lists any that are missing.
+2. **Preview without overwriting** (optional, recommended after changing config, filters, scoring or the app's `Pokemon` class): `cd scripts && npm run generate -- s4 --out ../tmp-s4`. Compare `tmp-s4/` with `scripts/outputs/s4/` (`git diff --no-index`), check the per-filter counts and scoring report, then delete `tmp-s4/`.
+3. **Generate the season:** `cd scripts && npm run generate -- s4` (or `npm run generate:s4`). Overwrites `outputs/s4/` (`pokemon-raw.json`, `pokemon-data.json`, `generation-report.json`). Look at `git diff scripts/outputs/s4` before committing. A frozen season such as s3 is refused unless you pass `--force` (see "s3 is frozen").
+4. **Check the load without touching the database:** `python scripts/db/load_pokemon.py s4 --dry-run`. It validates the JSON and prints the row count.
+5. **Load it into MySQL:** `python scripts/db/load_pokemon.py s4`. Replaces that season's `Pokemon` rows in one transaction, so it is safe to re-run, then lists any draft picks (`Team` rows) whose `pokemon_id` is not in the season.
+6. **Publish its sprites:** `cd scripts && npm run publish-sprites -- s4`. Clears `public/sprite_folder/sprites/`, copies in only the sprites that season uses, then lists any that are missing.
+
+Re-run steps 3 to 5 whenever anything that feeds the data changes: the season config, filters, scoring, the external boards, the Showdown commit, or the app's `Pokemon` class (its computed costs, stats and `toJSON` key order all end up in the outputs and the table).
 
 Old mode names still work: `gen9ou` means `s3` and `champions` means `s4`.
 
-## Sprites
+### First-time setup (database and env files)
 
-Sprites go through two steps: **splice** the icon sheet into one PNG per Pokémon, then **publish** the ones a season uses into the app.
-
-### 1. Splice the sheet (`sprite_folder/sprite_splice.py`)
-
-Cuts the icon sheet into 40x30 icons, 12 per row, and saves each as `sprite_folder/sprites/<index>.png`. The index is absolute (`row * 12 + col`), so it never changes when new rows are added to the sheet. Needs Pillow (`pip install pillow`). Run it from `scripts/sprite_folder/`:
-
-```
-cd scripts/sprite_folder
-python sprite_splice.py                                  # every row of the default sheet
-python sprite_splice.py --start-row 107                  # only rows 107 and below (sprites 1284 onward)
-python sprite_splice.py --start-row 100 --end-row 102    # rows 100-101 only (--end-row is exclusive)
-python sprite_splice.py --sheet pokemonicons-sheet.png   # use a different sheet
-```
-
-- The default sheet is `pokemonicons-sheet-20261129.png`. The number of rows comes from the sheet's height.
-- Use `--start-row` when a newer sheet only adds rows at the bottom: it cuts just the new rows and leaves the earlier sprite files alone.
-- Without `--start-row` it re-saves every sprite, overwriting the tracked files in `sprites/`.
-- To find which index a Pokémon has, open `sprites/` or use `find_forms(start, end)` in the script, which shows a range of icons.
-
-### Relabel the new cells (`sprite_folder/relabel-sprites.ts`)
-
-Splicing names files by sheet position (`1320.png`), not by Pokémon. Cells 0 to ~1032 happen to equal the dex number, but the formes after them (Megas, Gmax, Primals) do not. Showdown's client has a table, `BattlePokemonIconIndexes`, that says which cell holds which species. `relabel-sprites.ts` uses it, plus Showdown's dex for the dex number and forme, to rename `1320.png` to `3_Mega.png`, `1321.png` to `6_Mega-X.png` and so on.
-
-```
-npm run relabel-sprites                # dry run: prints every rename and any problems
-npm run relabel-sprites -- --apply     # renames the files in sprite_folder/sprites/
-npm run relabel-sprites -- --refresh   # re-download the index table (after Showdown adds new icons)
-```
-
-- **The table is saved here:** [`data/pokemon-icon-indexes.json`](data/pokemon-icon-indexes.json) (species id to cell number). The first run downloads it from [`battle-dex-data.ts`](https://github.com/smogon/pokemon-showdown-client/blob/master/play.pokemonshowdown.com/src/battle-dex-data.ts) in the `pokemon-showdown-client` repo and saves it, so that run needs an internet connection. Every later run reads the saved copy and works offline. Use `--refresh` to replace it.
-- **Which files:** it only touches numbered files above `MAX_DEX` (hardcoded to 1025 at the top of the file, the last National Dex number). Files up to that number are already the dex number, and files that already have a forme name are skipped. Raise `MAX_DEX` when new species are added.
-- **Shared cells:** Showdown points two species at one cell in two places (Toxtricity Gmax and Low-Key Gmax, Meowstic M and F Mega). The sprite is copied to both ids.
-- **It refuses to apply** if a cell has no species, two cells map to one id, or the target file already exists. It copies first and deletes the originals afterward, so a failure never loses a sprite.
-
-### 2. Publish a season's sprites (`sprite_folder/publish-sprites.ts`)
-
-Copies only the sprites that one season's Pokémon use from `sprite_folder/sprites/<id>.png` into `public/sprite_folder/sprites/`, which is what the app serves. The file name is the Pokémon's `id` from `pokemon-data.json` (dex number plus forme, e.g. `6` or `6_Mega-X`).
-
-```
-cd scripts
-npm run publish-sprites -- s4
-```
-
-- It **clears `public/sprite_folder/sprites/` first**, so run it again whenever you switch seasons.
-- It prints how many sprites were copied and lists the ids that have no file in `sprite_folder/sprites/`. Those Pokémon show no icon until you splice a sheet that has them.
-- It reads `outputs/<season>/pokemon-data.json`, so generate the season first.
-
-Typical flow after a new sheet: save it in `sprite_folder/`, run `sprite_splice.py --sheet <file> --start-row <first new row>`, run `npm run relabel-sprites` (check the dry run, then `-- --apply`), then `npm run publish-sprites -- s4` and check the missing list.
-
-### How the app loads sprites
-
-- **Where they live:** `publish-sprites` writes `public/sprite_folder/sprites/<id>.png`. Angular serves `public/` at the site root, so `angular.json` needs no sprite entry, and the URL is `/sprite_folder/sprites/<id>.png`. `public/sprite_folder/` also holds `TeraStellar.png` and `mega.png`, which `publish-sprites` never touches.
-- **One place builds the URL:** the `spritePath` getter on `Pokemon` in `src/app/classes/Pokemon.ts`. The draft page binds `p.spritePath`. If the folder moves again, change that getter and the `targetDir` line in `publish-sprites.ts`, and nothing else.
-- **Dead code, not yet removed:** `src/app/Draft/Pokemon/pokemon-pool.ts` (with its `Pokemon.json`) and `src/app/Draft/Team/draft-pokemon.model.ts` are unused. Nothing calls `getPokemonPool()`, and `DraftPokemon` is only in a commented-out line. They built their own sprite paths by hand, so ignore them. If one is ever revived, it should read `Pokemon.spritePath` instead of building a path. The two files are safe to delete.
+1. **Env files:** `env/database.env` (`KPL_DB_HOST`, `KPL_DB_USERNAME`, `KPL_DB_PASSWORD`) and `env/discord.env` live in the repo's `env/` folder, which is git-ignored. `load_pokemon.py` reads `database.env`. See `WORKTREE-COMMANDS.md` for copying them into a new worktree.
+2. **Tables:** run `scripts/db/migrations/001_...` then `002_...` in order. Run each statement on its own in DBeaver (Ctrl+Enter) or the whole file with Alt+X. Both drop and recreate tables, so only run them on a database that holds no real picks. `scripts/db/schema.sql` shows the resulting tables. After a schema change, add a numbered migration and update `schema.sql`.
+3. Then do steps 3 to 6 above to fill the `Pokemon` table.
 
 ### Showdown data version
 
@@ -201,7 +158,19 @@ To add a season, add an entry to `SEASONS`. To make an `npm run generate:<season
 
 ### Output fields
 
-`pokemon-data.json` records include `id`, `formatName`, `draftSeason`, `tierCostCustom` and `tierCostExternalList`. `id` is the dex number plus the forme, e.g. `6` or `6_Mega-X`. It is the `Pokemon` table key, what draft picks store, and the sprite file name.
+Every record in `pokemon-data.json` is the app's `Pokemon` object, written by `Pokemon.toJSON()` in a fixed key order that matches the columns of the `Pokemon` table (`db/schema.sql`):
+
+```
+draftSeason, id, name, num, forme, isMega, tier, formatName,
+tierCostCustom, tierCost, teraCost, cost, baseStatTotal, effectiveBaseStatTotal,
+isTeraCaptain, spritePath,
+types, abilities, abilityDefenses, baseStats, defensiveTypes, learnset, tierCostExternalList
+```
+
+- `id` is the dex number plus the forme, e.g. `6` or `6_Mega-X`. It is the `Pokemon` table key (`pokemon_id`), what draft picks store, and the sprite file name.
+- `isMega` comes from Showdown's `species.isMega` (true for any forme containing "Mega", including `Mega-X/Y/Z`, `F-Mega`, `Curly-Mega`). The class falls back to checking the forme name if the flag is missing.
+- `tierCost`, `teraCost`, `cost`, `baseStatTotal`, `effectiveBaseStatTotal`, `spritePath` and `defensiveTypes` are computed by the class. The app recomputes them itself and never reads the stored copies; they are in the file and the table so the data can be queried directly. If the tier-point table changes, regenerate and reload.
+- `isTeraCaptain` is a per-team choice in the app, so it is always `false` here.
 
 ## How the scripts use the app's classes
 

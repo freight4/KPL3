@@ -85,7 +85,7 @@ def get_db_connection():
 # ==================================================
 # 5. Retreive All Team Info 
 # ==================================================
-def retreive_team_info():
+def retreive_team_info(season, discord_id=None):
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -94,16 +94,20 @@ def retreive_team_info():
             """
             SELECT
                 t.discord_id,
-                t.dex_number,
-                p.pokemon_Name,
+                t.pokemon_id,
+                p.name AS pokemon_Name,
                 ti.team_name
             FROM Team t
             INNER JOIN Pokemon p
-                ON t.dex_number = p.dex_number
+                ON p.draft_season = t.draft_season
+                AND p.pokemon_id = t.pokemon_id
             INNER JOIN Team_Info ti
                 ON ti.discord_id = t.discord_id
-            ORDER BY ti.team_name, t.dex_number
-            """
+            WHERE t.draft_season = %s
+                AND (%s IS NULL OR t.discord_id = %s)
+            ORDER BY ti.team_name, p.num, t.pokemon_id
+            """,
+            (season, discord_id, discord_id)
         )
 
         rows = cursor.fetchall()
@@ -120,7 +124,7 @@ def retreive_team_info():
 
             drafted_teams[team_name].append({
                 "discord_id": row["discord_id"],
-                "dex_number": row["dex_number"],
+                "pokemon_id": row["pokemon_id"],
                 "pokemon_Name": row["pokemon_Name"]
             })
 
@@ -131,10 +135,10 @@ def retreive_team_info():
         connection.close()
 
 @router.get("/teams_pokemon")
-def get_drafted_teams():
+def get_drafted_teams(season: str):
 
     try:
-        teams = retreive_team_info()
+        teams = retreive_team_info(season)
 
         return {
             "success": True,
@@ -148,9 +152,9 @@ def get_drafted_teams():
         )
 
 @router.get("/team_info/{discord_id}")
-def get_team(discord_id: str):
+def get_team(discord_id: str, season: str):
     try:
-        team = retreive_team_info(discord_id)
+        team = retreive_team_info(season, discord_id)
         return {
             "success": True,
             "team": team

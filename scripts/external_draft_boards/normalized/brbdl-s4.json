@@ -1,0 +1,3826 @@
+{
+  "source": "brbdl-s4",
+  "sourceFile": "external_draft_boards/3rd_party_brbdl_draft_board_points_s4.csv",
+  "description": "3rd BRBDL Season draft board (Google Sheets export)",
+  "maxPoints": 21,
+  "normalizedOn": "2026-12-05",
+  "unresolved": [],
+  "entries": [
+    {
+      "pokemonId": "460",
+      "showdownId": "abomasnow",
+      "name": "Abomasnow",
+      "sourceName": "Abomasnow",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "460_Mega",
+      "showdownId": "abomasnowmega",
+      "name": "Abomasnow-Mega",
+      "sourceName": "Mega Abomasnow",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "63",
+      "showdownId": "abra",
+      "name": "Abra",
+      "sourceName": "Abra",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "359",
+      "showdownId": "absol",
+      "name": "Absol",
+      "sourceName": "Absol",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "359_Mega",
+      "showdownId": "absolmega",
+      "name": "Absol-Mega",
+      "sourceName": "Mega Absol",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "359_Mega-Z",
+      "showdownId": "absolmegaz",
+      "name": "Absol-Mega-Z",
+      "sourceName": "Mega Absol Z",
+      "points": 21,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "681",
+      "showdownId": "aegislash",
+      "name": "Aegislash",
+      "sourceName": "Aegislash",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "142",
+      "showdownId": "aerodactyl",
+      "name": "Aerodactyl",
+      "sourceName": "Aerodactyl",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "142_Mega",
+      "showdownId": "aerodactylmega",
+      "name": "Aerodactyl-Mega",
+      "sourceName": "Mega Aerodactyl",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "306",
+      "showdownId": "aggron",
+      "name": "Aggron",
+      "sourceName": "Aggron",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "306_Mega",
+      "showdownId": "aggronmega",
+      "name": "Aggron-Mega",
+      "sourceName": "Mega Aggron",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "65",
+      "showdownId": "alakazam",
+      "name": "Alakazam",
+      "sourceName": "Alakazam",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "65_Mega",
+      "showdownId": "alakazammega",
+      "name": "Alakazam-Mega",
+      "sourceName": "Mega Alakazam",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "334",
+      "showdownId": "altaria",
+      "name": "Altaria",
+      "sourceName": "Altaria",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "334_Mega",
+      "showdownId": "altariamega",
+      "name": "Altaria-Mega",
+      "sourceName": "Mega Altaria",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "698",
+      "showdownId": "amaura",
+      "name": "Amaura",
+      "sourceName": "Amaura",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "591",
+      "showdownId": "amoonguss",
+      "name": "Amoonguss",
+      "sourceName": "Amoonguss",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "181",
+      "showdownId": "ampharos",
+      "name": "Ampharos",
+      "sourceName": "Ampharos",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "181_Mega",
+      "showdownId": "ampharosmega",
+      "name": "Ampharos-Mega",
+      "sourceName": "Mega Ampharos",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "979",
+      "showdownId": "annihilape",
+      "name": "Annihilape",
+      "sourceName": "Annihilape",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "24",
+      "showdownId": "arbok",
+      "name": "Arbok",
+      "sourceName": "Arbok",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "997",
+      "showdownId": "arctibax",
+      "name": "Arctibax",
+      "sourceName": "Arctibax",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "168",
+      "showdownId": "ariados",
+      "name": "Ariados",
+      "sourceName": "Ariados",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "936",
+      "showdownId": "armarouge",
+      "name": "Armarouge",
+      "sourceName": "Armarouge",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "683",
+      "showdownId": "aromatisse",
+      "name": "Aromatisse",
+      "sourceName": "Aromatisse",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "304",
+      "showdownId": "aron",
+      "name": "Aron",
+      "sourceName": "Aron",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "531",
+      "showdownId": "audino",
+      "name": "Audino",
+      "sourceName": "Audino",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "531_Mega",
+      "showdownId": "audinomega",
+      "name": "Audino-Mega",
+      "sourceName": "Mega Audino",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "699",
+      "showdownId": "aurorus",
+      "name": "Aurorus",
+      "sourceName": "Aurorus",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "713",
+      "showdownId": "avalugg",
+      "name": "Avalugg",
+      "sourceName": "Avalugg",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "713_Hisui",
+      "showdownId": "avalugghisui",
+      "name": "Avalugg-Hisui",
+      "sourceName": "Hisuian Avalugg",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "371",
+      "showdownId": "bagon",
+      "name": "Bagon",
+      "sourceName": "Bagon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "354",
+      "showdownId": "banette",
+      "name": "Banette",
+      "sourceName": "Banette",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "354_Mega",
+      "showdownId": "banettemega",
+      "name": "Banette-Mega",
+      "sourceName": "Mega Banette",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "689",
+      "showdownId": "barbaracle",
+      "name": "Barbaracle",
+      "sourceName": "Barbaracle",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "689_Mega",
+      "showdownId": "barbaraclemega",
+      "name": "Barbaracle-Mega",
+      "sourceName": "Mega Barbaracle",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "998",
+      "showdownId": "baxcalibur",
+      "name": "Baxcalibur",
+      "sourceName": "Baxcalibur",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "998_Mega",
+      "showdownId": "baxcaliburmega",
+      "name": "Baxcalibur-Mega",
+      "sourceName": "Mega Baxcalibur",
+      "points": 21,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "153",
+      "showdownId": "bayleef",
+      "name": "Bayleef",
+      "sourceName": "Bayleef",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "15",
+      "showdownId": "beedrill",
+      "name": "Beedrill",
+      "sourceName": "Beedrill",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "15_Mega",
+      "showdownId": "beedrillmega",
+      "name": "Beedrill-Mega",
+      "sourceName": "Mega Beedrill",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "374",
+      "showdownId": "beldum",
+      "name": "Beldum",
+      "sourceName": "Beldum",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "69",
+      "showdownId": "bellsprout",
+      "name": "Bellsprout",
+      "sourceName": "Bellsprout",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "712",
+      "showdownId": "bergmite",
+      "name": "Bergmite",
+      "sourceName": "Bergmite",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "688",
+      "showdownId": "binacle",
+      "name": "Binacle",
+      "sourceName": "Binacle",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "9",
+      "showdownId": "blastoise",
+      "name": "Blastoise",
+      "sourceName": "Blastoise",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "9_Mega",
+      "showdownId": "blastoisemega",
+      "name": "Blastoise-Mega",
+      "sourceName": "Mega Blastoise",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "257",
+      "showdownId": "blaziken",
+      "name": "Blaziken",
+      "sourceName": "Blaziken",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "257_Mega",
+      "showdownId": "blazikenmega",
+      "name": "Blaziken-Mega",
+      "sourceName": "Mega Blaziken",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "654",
+      "showdownId": "braixen",
+      "name": "Braixen",
+      "sourceName": "Braixen",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "437",
+      "showdownId": "bronzong",
+      "name": "Bronzong",
+      "sourceName": "Bronzong",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "406",
+      "showdownId": "budew",
+      "name": "Budew",
+      "sourceName": "Budew",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "427",
+      "showdownId": "buneary",
+      "name": "Buneary",
+      "sourceName": "Buneary",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "659",
+      "showdownId": "bunnelby",
+      "name": "Bunnelby",
+      "sourceName": "Bunnelby",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "323",
+      "showdownId": "camerupt",
+      "name": "Camerupt",
+      "sourceName": "Camerupt",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "323_Mega",
+      "showdownId": "cameruptmega",
+      "name": "Camerupt-Mega",
+      "sourceName": "Mega Camerupt",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "951",
+      "showdownId": "capsakid",
+      "name": "Capsakid",
+      "sourceName": "Capsakid",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "703",
+      "showdownId": "carbink",
+      "name": "Carbink",
+      "sourceName": "Carbink",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "318",
+      "showdownId": "carvanha",
+      "name": "Carvanha",
+      "sourceName": "Carvanha",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "937",
+      "showdownId": "ceruledge",
+      "name": "Ceruledge",
+      "sourceName": "Ceruledge",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "609",
+      "showdownId": "chandelure",
+      "name": "Chandelure",
+      "sourceName": "Chandelure",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "609_Mega",
+      "showdownId": "chandeluremega",
+      "name": "Chandelure-Mega",
+      "sourceName": "Mega Chandelure",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "935",
+      "showdownId": "charcadet",
+      "name": "Charcadet",
+      "sourceName": "Charcadet",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "6",
+      "showdownId": "charizard",
+      "name": "Charizard",
+      "sourceName": "Charizard",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "6_Mega-X",
+      "showdownId": "charizardmegax",
+      "name": "Charizard-Mega-X",
+      "sourceName": "Mega Charizard X",
+      "points": 16,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "6_Mega-Y",
+      "showdownId": "charizardmegay",
+      "name": "Charizard-Mega-Y",
+      "sourceName": "Mega Charizard Y",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "4",
+      "showdownId": "charmander",
+      "name": "Charmander",
+      "sourceName": "Charmander",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "5",
+      "showdownId": "charmeleon",
+      "name": "Charmeleon",
+      "sourceName": "Charmeleon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "652",
+      "showdownId": "chesnaught",
+      "name": "Chesnaught",
+      "sourceName": "Chesnaught",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "652_Mega",
+      "showdownId": "chesnaughtmega",
+      "name": "Chesnaught-Mega",
+      "sourceName": "Mega Chesnaught",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "650",
+      "showdownId": "chespin",
+      "name": "Chespin",
+      "sourceName": "Chespin",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "152",
+      "showdownId": "chikorita",
+      "name": "Chikorita",
+      "sourceName": "Chikorita",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "358",
+      "showdownId": "chimecho",
+      "name": "Chimecho",
+      "sourceName": "Chimecho",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "358_Mega",
+      "showdownId": "chimechomega",
+      "name": "Chimecho-Mega",
+      "sourceName": "Mega Chimecho",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "433",
+      "showdownId": "chingling",
+      "name": "Chingling",
+      "sourceName": "Chingling",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "692",
+      "showdownId": "clauncher",
+      "name": "Clauncher",
+      "sourceName": "Clauncher",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "693",
+      "showdownId": "clawitzer",
+      "name": "Clawitzer",
+      "sourceName": "Clawitzer",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "36",
+      "showdownId": "clefable",
+      "name": "Clefable",
+      "sourceName": "Clefable",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "36_Mega",
+      "showdownId": "clefablemega",
+      "name": "Clefable-Mega",
+      "sourceName": "Mega Clefable",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "35",
+      "showdownId": "clefairy",
+      "name": "Clefairy",
+      "sourceName": "Clefairy",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "173",
+      "showdownId": "cleffa",
+      "name": "Cleffa",
+      "sourceName": "Cleffa",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "852",
+      "showdownId": "clobbopus",
+      "name": "Clobbopus",
+      "sourceName": "Clobbopus",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "638",
+      "showdownId": "cobalion",
+      "name": "Cobalion",
+      "sourceName": "Cobalion",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "563",
+      "showdownId": "cofagrigus",
+      "name": "Cofagrigus",
+      "sourceName": "Cofagrigus",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "256",
+      "showdownId": "combusken",
+      "name": "Combusken",
+      "sourceName": "Combusken",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "823",
+      "showdownId": "corviknight",
+      "name": "Corviknight",
+      "sourceName": "Corviknight",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "822",
+      "showdownId": "corvisquire",
+      "name": "Corvisquire",
+      "sourceName": "Corvisquire",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "740",
+      "showdownId": "crabominable",
+      "name": "Crabominable",
+      "sourceName": "Crabominable",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "740_Mega",
+      "showdownId": "crabominablemega",
+      "name": "Crabominable-Mega",
+      "sourceName": "Mega Crabominable",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "739",
+      "showdownId": "crabrawler",
+      "name": "Crabrawler",
+      "sourceName": "Crabrawler",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "169",
+      "showdownId": "crobat",
+      "name": "Crobat",
+      "sourceName": "Crobat",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "159",
+      "showdownId": "croconaw",
+      "name": "Croconaw",
+      "sourceName": "Croconaw",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "615",
+      "showdownId": "cryogonal",
+      "name": "Cryogonal",
+      "sourceName": "Cryogonal",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "104",
+      "showdownId": "cubone",
+      "name": "Cubone",
+      "sourceName": "Cubone",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "967",
+      "showdownId": "cyclizar",
+      "name": "Cyclizar",
+      "sourceName": "Cyclizar",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "927",
+      "showdownId": "dachsbun",
+      "name": "Dachsbun",
+      "sourceName": "Dachsbun",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "491",
+      "showdownId": "darkrai",
+      "name": "Darkrai",
+      "sourceName": "Darkrai",
+      "points": 18,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "491_Mega",
+      "showdownId": "darkraimega",
+      "name": "Darkrai-Mega",
+      "sourceName": "Mega Darkrai",
+      "points": 16,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "702",
+      "showdownId": "dedenne",
+      "name": "Dedenne",
+      "sourceName": "Dedenne",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "225",
+      "showdownId": "delibird",
+      "name": "Delibird",
+      "sourceName": "Delibird",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "655",
+      "showdownId": "delphox",
+      "name": "Delphox",
+      "sourceName": "Delphox",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "655_Mega",
+      "showdownId": "delphoxmega",
+      "name": "Delphox-Mega",
+      "sourceName": "Mega Delphox",
+      "points": 20,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "719",
+      "showdownId": "diancie",
+      "name": "Diancie",
+      "sourceName": "Diancie",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "719_Mega",
+      "showdownId": "dianciemega",
+      "name": "Diancie-Mega",
+      "sourceName": "Mega Diancie",
+      "points": 18,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "660",
+      "showdownId": "diggersby",
+      "name": "Diggersby",
+      "sourceName": "Diggersby",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "977",
+      "showdownId": "dondozo",
+      "name": "Dondozo",
+      "sourceName": "Dondozo",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "680",
+      "showdownId": "doublade",
+      "name": "Doublade",
+      "sourceName": "Doublade",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "691",
+      "showdownId": "dragalge",
+      "name": "Dragalge",
+      "sourceName": "Dragalge",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "691_Mega",
+      "showdownId": "dragalgemega",
+      "name": "Dragalge-Mega",
+      "sourceName": "Mega Dragalge",
+      "points": 19,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "148",
+      "showdownId": "dragonair",
+      "name": "Dragonair",
+      "sourceName": "Dragonair",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "149",
+      "showdownId": "dragonite",
+      "name": "Dragonite",
+      "sourceName": "Dragonite",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "149_Mega",
+      "showdownId": "dragonitemega",
+      "name": "Dragonite-Mega",
+      "sourceName": "Mega Dragonite",
+      "points": 16,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "780",
+      "showdownId": "drampa",
+      "name": "Drampa",
+      "sourceName": "Drampa",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "780_Mega",
+      "showdownId": "drampamega",
+      "name": "Drampa-Mega",
+      "sourceName": "Mega Drampa",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "147",
+      "showdownId": "dratini",
+      "name": "Dratini",
+      "sourceName": "Dratini",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "529",
+      "showdownId": "drilbur",
+      "name": "Drilbur",
+      "sourceName": "Drilbur",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "603",
+      "showdownId": "eelektrik",
+      "name": "Eelektrik",
+      "sourceName": "Eelektrik",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "604",
+      "showdownId": "eelektross",
+      "name": "Eelektross",
+      "sourceName": "Eelektross",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "604_Mega",
+      "showdownId": "eelektrossmega",
+      "name": "Eelektross-Mega",
+      "sourceName": "Mega Eelektross",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "133",
+      "showdownId": "eevee",
+      "name": "Eevee",
+      "sourceName": "Eevee",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "23",
+      "showdownId": "ekans",
+      "name": "Ekans",
+      "sourceName": "Ekans",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "309",
+      "showdownId": "electrike",
+      "name": "Electrike",
+      "sourceName": "Electrike",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "500",
+      "showdownId": "emboar",
+      "name": "Emboar",
+      "sourceName": "Emboar",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "500_Mega",
+      "showdownId": "emboarmega",
+      "name": "Emboar-Mega",
+      "sourceName": "Mega Emboar",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "587",
+      "showdownId": "emolga",
+      "name": "Emolga",
+      "sourceName": "Emolga",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "196",
+      "showdownId": "espeon",
+      "name": "Espeon",
+      "sourceName": "Espeon",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "677",
+      "showdownId": "espurr",
+      "name": "Espurr",
+      "sourceName": "Espurr",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "530",
+      "showdownId": "excadrill",
+      "name": "Excadrill",
+      "sourceName": "Excadrill",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "530_Mega",
+      "showdownId": "excadrillmega",
+      "name": "Excadrill-Mega",
+      "sourceName": "Mega Excadrill",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "870",
+      "showdownId": "falinks",
+      "name": "Falinks",
+      "sourceName": "Falinks",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "870_Mega",
+      "showdownId": "falinksmega",
+      "name": "Falinks-Mega",
+      "sourceName": "Mega Falinks",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "83",
+      "showdownId": "farfetchd",
+      "name": "Farfetch’d",
+      "sourceName": "Farfetch'd",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "83_Galar",
+      "showdownId": "farfetchdgalar",
+      "name": "Farfetch’d-Galar",
+      "sourceName": "Galarian Farfetch'd",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "349",
+      "showdownId": "feebas",
+      "name": "Feebas",
+      "sourceName": "Feebas",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "653",
+      "showdownId": "fennekin",
+      "name": "Fennekin",
+      "sourceName": "Fennekin",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "160",
+      "showdownId": "feraligatr",
+      "name": "Feraligatr",
+      "sourceName": "Feraligatr",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "160_Mega",
+      "showdownId": "feraligatrmega",
+      "name": "Feraligatr-Mega",
+      "sourceName": "Mega Feraligatr",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "926",
+      "showdownId": "fidough",
+      "name": "Fidough",
+      "sourceName": "Fidough",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "180",
+      "showdownId": "flaaffy",
+      "name": "Flaaffy",
+      "sourceName": "Flaaffy",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "669",
+      "showdownId": "flabebe",
+      "name": "Flabébé",
+      "sourceName": "Flabébé",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "973",
+      "showdownId": "flamigo",
+      "name": "Flamigo",
+      "sourceName": "Flamigo",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "136",
+      "showdownId": "flareon",
+      "name": "Flareon",
+      "sourceName": "Flareon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "662",
+      "showdownId": "fletchinder",
+      "name": "Fletchinder",
+      "sourceName": "Fletchinder",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "661",
+      "showdownId": "fletchling",
+      "name": "Fletchling",
+      "sourceName": "Fletchling",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "670",
+      "showdownId": "floette",
+      "name": "Floette",
+      "sourceName": "Floette",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "670_Eternal",
+      "showdownId": "floetteeternal",
+      "name": "Floette-Eternal",
+      "sourceName": "Floette-Eternal",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "670_Mega",
+      "showdownId": "floettemega",
+      "name": "Floette-Mega",
+      "sourceName": "Mega Floette-Eternal",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "671",
+      "showdownId": "florges",
+      "name": "Florges",
+      "sourceName": "Florges",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "590",
+      "showdownId": "foongus",
+      "name": "Foongus",
+      "sourceName": "Foongus",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "996",
+      "showdownId": "frigibax",
+      "name": "Frigibax",
+      "sourceName": "Frigibax",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "656",
+      "showdownId": "froakie",
+      "name": "Froakie",
+      "sourceName": "Froakie",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "657",
+      "showdownId": "frogadier",
+      "name": "Frogadier",
+      "sourceName": "Frogadier",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "478",
+      "showdownId": "froslass",
+      "name": "Froslass",
+      "sourceName": "Froslass",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "478_Mega",
+      "showdownId": "froslassmega",
+      "name": "Froslass-Mega",
+      "sourceName": "Mega Froslass",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "676",
+      "showdownId": "furfrou",
+      "name": "Furfrou",
+      "sourceName": "Furfrou",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "444",
+      "showdownId": "gabite",
+      "name": "Gabite",
+      "sourceName": "Gabite",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "475",
+      "showdownId": "gallade",
+      "name": "Gallade",
+      "sourceName": "Gallade",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "475_Mega",
+      "showdownId": "gallademega",
+      "name": "Gallade-Mega",
+      "sourceName": "Mega Gallade",
+      "points": 20,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "569",
+      "showdownId": "garbodor",
+      "name": "Garbodor",
+      "sourceName": "Garbodor",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "445",
+      "showdownId": "garchomp",
+      "name": "Garchomp",
+      "sourceName": "Garchomp",
+      "points": 18,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "445_Mega",
+      "showdownId": "garchompmega",
+      "name": "Garchomp-Mega",
+      "sourceName": "Mega Garchomp",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "445_Mega-Z",
+      "showdownId": "garchompmegaz",
+      "name": "Garchomp-Mega-Z",
+      "sourceName": "Mega Garchomp Z",
+      "points": 21,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "282",
+      "showdownId": "gardevoir",
+      "name": "Gardevoir",
+      "sourceName": "Gardevoir",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "282_Mega",
+      "showdownId": "gardevoirmega",
+      "name": "Gardevoir-Mega",
+      "sourceName": "Mega Gardevoir",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "934",
+      "showdownId": "garganacl",
+      "name": "Garganacl",
+      "sourceName": "Garganacl",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "92",
+      "showdownId": "gastly",
+      "name": "Gastly",
+      "sourceName": "Gastly",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "94",
+      "showdownId": "gengar",
+      "name": "Gengar",
+      "sourceName": "Gengar",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "94_Mega",
+      "showdownId": "gengarmega",
+      "name": "Gengar-Mega",
+      "sourceName": "Mega Gengar",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "1000",
+      "showdownId": "gholdengo",
+      "name": "Gholdengo",
+      "sourceName": "Gholdengo",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "443",
+      "showdownId": "gible",
+      "name": "Gible",
+      "sourceName": "Gible",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "999",
+      "showdownId": "gimmighoul",
+      "name": "Gimmighoul",
+      "sourceName": "Gimmighoul",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "471",
+      "showdownId": "glaceon",
+      "name": "Glaceon",
+      "sourceName": "Glaceon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "362",
+      "showdownId": "glalie",
+      "name": "Glalie",
+      "sourceName": "Glalie",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "362_Mega",
+      "showdownId": "glaliemega",
+      "name": "Glalie-Mega",
+      "sourceName": "Mega Glalie",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "969",
+      "showdownId": "glimmet",
+      "name": "Glimmet",
+      "sourceName": "Glimmet",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "970",
+      "showdownId": "glimmora",
+      "name": "Glimmora",
+      "sourceName": "Glimmora",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "970_Mega",
+      "showdownId": "glimmoramega",
+      "name": "Glimmora-Mega",
+      "sourceName": "Mega Glimmora",
+      "points": 16,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "673",
+      "showdownId": "gogoat",
+      "name": "Gogoat",
+      "sourceName": "Gogoat",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "42",
+      "showdownId": "golbat",
+      "name": "Golbat",
+      "sourceName": "Golbat",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "622",
+      "showdownId": "golett",
+      "name": "Golett",
+      "sourceName": "Golett",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "768",
+      "showdownId": "golisopod",
+      "name": "Golisopod",
+      "sourceName": "Golisopod",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "768_Mega",
+      "showdownId": "golisopodmega",
+      "name": "Golisopod-Mega",
+      "sourceName": "Mega Golisopod",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "623",
+      "showdownId": "golurk",
+      "name": "Golurk",
+      "sourceName": "Golurk",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "623_Mega",
+      "showdownId": "golurkmega",
+      "name": "Golurk-Mega",
+      "sourceName": "Mega Golurk",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "706",
+      "showdownId": "goodra",
+      "name": "Goodra",
+      "sourceName": "Goodra",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "706_Hisui",
+      "showdownId": "goodrahisui",
+      "name": "Goodra-Hisui",
+      "sourceName": "Hisuian Goodra",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "704",
+      "showdownId": "goomy",
+      "name": "Goomy",
+      "sourceName": "Goomy",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "711",
+      "showdownId": "gourgeist",
+      "name": "Gourgeist",
+      "sourceName": "Gourgeist",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "945",
+      "showdownId": "grafaiai",
+      "name": "Grafaiai",
+      "sourceName": "Grafaiai",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "853",
+      "showdownId": "grapploct",
+      "name": "Grapploct",
+      "sourceName": "Grapploct",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "971",
+      "showdownId": "greavard",
+      "name": "Greavard",
+      "sourceName": "Greavard",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "658",
+      "showdownId": "greninja",
+      "name": "Greninja",
+      "sourceName": "Greninja",
+      "points": 19,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "658_Mega",
+      "showdownId": "greninjamega",
+      "name": "Greninja-Mega",
+      "sourceName": "Mega Greninja",
+      "points": 18,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "383",
+      "showdownId": "groudon",
+      "name": "Groudon",
+      "sourceName": "Groudon",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "383_Primal",
+      "showdownId": "groudonprimal",
+      "name": "Groudon-Primal",
+      "sourceName": "Primal Groudon",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "253",
+      "showdownId": "grovyle",
+      "name": "Grovyle",
+      "sourceName": "Grovyle",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "326",
+      "showdownId": "grumpig",
+      "name": "Grumpig",
+      "sourceName": "Grumpig",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "316",
+      "showdownId": "gulpin",
+      "name": "Gulpin",
+      "sourceName": "Gulpin",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "130",
+      "showdownId": "gyarados",
+      "name": "Gyarados",
+      "sourceName": "Gyarados",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "130_Mega",
+      "showdownId": "gyaradosmega",
+      "name": "Gyarados-Mega",
+      "sourceName": "Mega Gyarados",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "93",
+      "showdownId": "haunter",
+      "name": "Haunter",
+      "sourceName": "Haunter",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "701",
+      "showdownId": "hawlucha",
+      "name": "Hawlucha",
+      "sourceName": "Hawlucha",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "701_Mega",
+      "showdownId": "hawluchamega",
+      "name": "Hawlucha-Mega",
+      "sourceName": "Mega Hawlucha",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "485",
+      "showdownId": "heatran",
+      "name": "Heatran",
+      "sourceName": "Heatran",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "485_Mega",
+      "showdownId": "heatranmega",
+      "name": "Heatran-Mega",
+      "sourceName": "Mega Heatran",
+      "points": 18,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "695",
+      "showdownId": "heliolisk",
+      "name": "Heliolisk",
+      "sourceName": "Heliolisk",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "694",
+      "showdownId": "helioptile",
+      "name": "Helioptile",
+      "sourceName": "Helioptile",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "214",
+      "showdownId": "heracross",
+      "name": "Heracross",
+      "sourceName": "Heracross",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "214_Mega",
+      "showdownId": "heracrossmega",
+      "name": "Heracross-Mega",
+      "sourceName": "Mega Heracross",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "449",
+      "showdownId": "hippopotas",
+      "name": "Hippopotas",
+      "sourceName": "Hippopotas",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "450",
+      "showdownId": "hippowdon",
+      "name": "Hippowdon",
+      "sourceName": "Hippowdon",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "679",
+      "showdownId": "honedge",
+      "name": "Honedge",
+      "sourceName": "Honedge",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "720",
+      "showdownId": "hoopa",
+      "name": "Hoopa",
+      "sourceName": "Hoopa",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "720_Unbound",
+      "showdownId": "hoopaunbound",
+      "name": "Hoopa-Unbound",
+      "sourceName": "Hoopa-Unbound",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "229",
+      "showdownId": "houndoom",
+      "name": "Houndoom",
+      "sourceName": "Houndoom",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "229_Mega",
+      "showdownId": "houndoommega",
+      "name": "Houndoom-Mega",
+      "sourceName": "Mega Houndoom",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "228",
+      "showdownId": "houndour",
+      "name": "Houndour",
+      "sourceName": "Houndour",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "972",
+      "showdownId": "houndstone",
+      "name": "Houndstone",
+      "sourceName": "Houndstone",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "174",
+      "showdownId": "igglybuff",
+      "name": "Igglybuff",
+      "sourceName": "Igglybuff",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "876",
+      "showdownId": "indeedee",
+      "name": "Indeedee",
+      "sourceName": "Indeedee-Male",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "876_F",
+      "showdownId": "indeedeef",
+      "name": "Indeedee-F",
+      "sourceName": "Indeedee-Female",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "686",
+      "showdownId": "inkay",
+      "name": "Inkay",
+      "sourceName": "Inkay",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "2",
+      "showdownId": "ivysaur",
+      "name": "Ivysaur",
+      "sourceName": "Ivysaur",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "39",
+      "showdownId": "jigglypuff",
+      "name": "Jigglypuff",
+      "sourceName": "Jigglypuff",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "135",
+      "showdownId": "jolteon",
+      "name": "Jolteon",
+      "sourceName": "Jolteon",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "64",
+      "showdownId": "kadabra",
+      "name": "Kadabra",
+      "sourceName": "Kadabra",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "14",
+      "showdownId": "kakuna",
+      "name": "Kakuna",
+      "sourceName": "Kakuna",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "115",
+      "showdownId": "kangaskhan",
+      "name": "Kangaskhan",
+      "sourceName": "Kangaskhan",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "115_Mega",
+      "showdownId": "kangaskhanmega",
+      "name": "Kangaskhan-Mega",
+      "sourceName": "Mega Kangaskhan",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "352",
+      "showdownId": "kecleon",
+      "name": "Kecleon",
+      "sourceName": "Kecleon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "647",
+      "showdownId": "keldeo",
+      "name": "Keldeo",
+      "sourceName": "Keldeo",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "281",
+      "showdownId": "kirlia",
+      "name": "Kirlia",
+      "sourceName": "Kirlia",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "900",
+      "showdownId": "kleavor",
+      "name": "Kleavor",
+      "sourceName": "Kleavor",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "707",
+      "showdownId": "klefki",
+      "name": "Klefki",
+      "sourceName": "Klefki",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "552",
+      "showdownId": "krokorok",
+      "name": "Krokorok",
+      "sourceName": "Krokorok",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "553",
+      "showdownId": "krookodile",
+      "name": "Krookodile",
+      "sourceName": "Krookodile",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "382",
+      "showdownId": "kyogre",
+      "name": "Kyogre",
+      "sourceName": "Kyogre",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "382_Primal",
+      "showdownId": "kyogreprimal",
+      "name": "Kyogre-Primal",
+      "sourceName": "Primal Kyogre",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "305",
+      "showdownId": "lairon",
+      "name": "Lairon",
+      "sourceName": "Lairon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "246",
+      "showdownId": "larvitar",
+      "name": "Larvitar",
+      "sourceName": "Larvitar",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "380",
+      "showdownId": "latias",
+      "name": "Latias",
+      "sourceName": "Latias",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "381",
+      "showdownId": "latios",
+      "name": "Latios",
+      "sourceName": "Latios",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "381_Mega",
+      "showdownId": "latiosmega",
+      "name": "Latios-Mega",
+      "sourceName": "Mega Latios",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "470",
+      "showdownId": "leafeon",
+      "name": "Leafeon",
+      "sourceName": "Leafeon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "510",
+      "showdownId": "liepard",
+      "name": "Liepard",
+      "sourceName": "Liepard",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "667",
+      "showdownId": "litleo",
+      "name": "Litleo",
+      "sourceName": "Litleo",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "428",
+      "showdownId": "lopunny",
+      "name": "Lopunny",
+      "sourceName": "Lopunny",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "428_Mega",
+      "showdownId": "lopunnymega",
+      "name": "Lopunny-Mega",
+      "sourceName": "Mega Lopunny",
+      "points": 19,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "448",
+      "showdownId": "lucario",
+      "name": "Lucario",
+      "sourceName": "Lucario",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "448_Mega",
+      "showdownId": "lucariomega",
+      "name": "Lucario-Mega",
+      "sourceName": "Mega Lucario",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "448_Mega-Z",
+      "showdownId": "lucariomegaz",
+      "name": "Lucario-Mega-Z",
+      "sourceName": "Mega Lucario Z",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "943",
+      "showdownId": "mabosstiff",
+      "name": "Mabosstiff",
+      "sourceName": "Mabosstiff",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "68",
+      "showdownId": "machamp",
+      "name": "Machamp",
+      "sourceName": "Machamp",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "67",
+      "showdownId": "machoke",
+      "name": "Machoke",
+      "sourceName": "Machoke",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "66",
+      "showdownId": "machop",
+      "name": "Machop",
+      "sourceName": "Machop",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "801",
+      "showdownId": "magearna",
+      "name": "Magearna",
+      "sourceName": "Magearna",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "801_Mega",
+      "showdownId": "magearnamega",
+      "name": "Magearna-Mega",
+      "sourceName": "Mega Magearna",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "801_Original",
+      "showdownId": "magearnaoriginal",
+      "name": "Magearna-Original",
+      "sourceName": "Magearna-Original",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "801_Original-Mega",
+      "showdownId": "magearnaoriginalmega",
+      "name": "Magearna-Original-Mega",
+      "sourceName": "Mega Magearna-Original",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "129",
+      "showdownId": "magikarp",
+      "name": "Magikarp",
+      "sourceName": "Magikarp",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "687",
+      "showdownId": "malamar",
+      "name": "Malamar",
+      "sourceName": "Malamar",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "687_Mega",
+      "showdownId": "malamarmega",
+      "name": "Malamar-Mega",
+      "sourceName": "Mega Malamar",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "310",
+      "showdownId": "manectric",
+      "name": "Manectric",
+      "sourceName": "Manectric",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "310_Mega",
+      "showdownId": "manectricmega",
+      "name": "Manectric-Mega",
+      "sourceName": "Mega Manectric",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "56",
+      "showdownId": "mankey",
+      "name": "Mankey",
+      "sourceName": "Mankey",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "179",
+      "showdownId": "mareep",
+      "name": "Mareep",
+      "sourceName": "Mareep",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "105",
+      "showdownId": "marowak",
+      "name": "Marowak",
+      "sourceName": "Marowak",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "105_Alola",
+      "showdownId": "marowakalola",
+      "name": "Marowak-Alola",
+      "sourceName": "Alolan Marowak",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "802",
+      "showdownId": "marshadow",
+      "name": "Marshadow",
+      "sourceName": "Marshadow",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "259",
+      "showdownId": "marshtomp",
+      "name": "Marshtomp",
+      "sourceName": "Marshtomp",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "942",
+      "showdownId": "maschiff",
+      "name": "Maschiff",
+      "sourceName": "Maschiff",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "303",
+      "showdownId": "mawile",
+      "name": "Mawile",
+      "sourceName": "Mawile",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "303_Mega",
+      "showdownId": "mawilemega",
+      "name": "Mawile-Mega",
+      "sourceName": "Mega Mawile",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "308",
+      "showdownId": "medicham",
+      "name": "Medicham",
+      "sourceName": "Medicham",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "308_Mega",
+      "showdownId": "medichammega",
+      "name": "Medicham-Mega",
+      "sourceName": "Mega Medicham",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "307",
+      "showdownId": "meditite",
+      "name": "Meditite",
+      "sourceName": "Meditite",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "154",
+      "showdownId": "meganium",
+      "name": "Meganium",
+      "sourceName": "Meganium",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "154_Mega",
+      "showdownId": "meganiummega",
+      "name": "Meganium-Mega",
+      "sourceName": "Mega Meganium",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "809",
+      "showdownId": "melmetal",
+      "name": "Melmetal",
+      "sourceName": "Melmetal",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "648",
+      "showdownId": "meloetta",
+      "name": "Meloetta",
+      "sourceName": "Meloetta",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "808",
+      "showdownId": "meltan",
+      "name": "Meltan",
+      "sourceName": "Meltan",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "678",
+      "showdownId": "meowstic",
+      "name": "Meowstic",
+      "sourceName": "Meowstic-Male",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "678_F",
+      "showdownId": "meowsticf",
+      "name": "Meowstic-F",
+      "sourceName": "Meowstic-Female",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "678_M-Mega",
+      "showdownId": "meowsticmmega",
+      "name": "Meowstic-M-Mega",
+      "sourceName": "Mega Meowstic",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "52",
+      "showdownId": "meowth",
+      "name": "Meowth",
+      "sourceName": "Meowth",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "52_Alola",
+      "showdownId": "meowthalola",
+      "name": "Meowth-Alola",
+      "sourceName": "Alolan Meowth",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "52_Galar",
+      "showdownId": "meowthgalar",
+      "name": "Meowth-Galar",
+      "sourceName": "Galarian Meowth",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "376",
+      "showdownId": "metagross",
+      "name": "Metagross",
+      "sourceName": "Metagross",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "376_Mega",
+      "showdownId": "metagrossmega",
+      "name": "Metagross-Mega",
+      "sourceName": "Mega Metagross",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "150",
+      "showdownId": "mewtwo",
+      "name": "Mewtwo",
+      "sourceName": "Mewtwo",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "150_Mega-X",
+      "showdownId": "mewtwomegax",
+      "name": "Mewtwo-Mega-X",
+      "sourceName": "Mega Mewtwo X",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "150_Mega-Y",
+      "showdownId": "mewtwomegay",
+      "name": "Mewtwo-Mega-Y",
+      "sourceName": "Mega Mewtwo Y",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "350",
+      "showdownId": "milotic",
+      "name": "Milotic",
+      "sourceName": "Milotic",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "439",
+      "showdownId": "mimejr",
+      "name": "Mime Jr.",
+      "sourceName": "Mime Jr.",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "778",
+      "showdownId": "mimikyu",
+      "name": "Mimikyu",
+      "sourceName": "Mimikyu",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "877",
+      "showdownId": "morpeko",
+      "name": "Morpeko",
+      "sourceName": "Morpeko",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "122",
+      "showdownId": "mrmime",
+      "name": "Mr. Mime",
+      "sourceName": "Mr. Mime",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "122_Galar",
+      "showdownId": "mrmimegalar",
+      "name": "Mr. Mime-Galar",
+      "sourceName": "Galarian Mr. Mime",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "866",
+      "showdownId": "mrrime",
+      "name": "Mr. Rime",
+      "sourceName": "Mr. Rime",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "258",
+      "showdownId": "mudkip",
+      "name": "Mudkip",
+      "sourceName": "Mudkip",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "517",
+      "showdownId": "munna",
+      "name": "Munna",
+      "sourceName": "Munna",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "518",
+      "showdownId": "musharna",
+      "name": "Musharna",
+      "sourceName": "Musharna",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "932",
+      "showdownId": "nacli",
+      "name": "Nacli",
+      "sourceName": "Nacli",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "933",
+      "showdownId": "naclstack",
+      "name": "Naclstack",
+      "sourceName": "Naclstack",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "827",
+      "showdownId": "nickit",
+      "name": "Nickit",
+      "sourceName": "Nickit",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "714",
+      "showdownId": "noibat",
+      "name": "Noibat",
+      "sourceName": "Noibat",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "715",
+      "showdownId": "noivern",
+      "name": "Noivern",
+      "sourceName": "Noivern",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "322",
+      "showdownId": "numel",
+      "name": "Numel",
+      "sourceName": "Numel",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "95",
+      "showdownId": "onix",
+      "name": "Onix",
+      "sourceName": "Onix",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "904",
+      "showdownId": "overqwil",
+      "name": "Overqwil",
+      "sourceName": "Overqwil",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "770",
+      "showdownId": "palossand",
+      "name": "Palossand",
+      "sourceName": "Palossand",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "674",
+      "showdownId": "pancham",
+      "name": "Pancham",
+      "sourceName": "Pancham",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "675",
+      "showdownId": "pangoro",
+      "name": "Pangoro",
+      "sourceName": "Pangoro",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "515",
+      "showdownId": "panpour",
+      "name": "Panpour",
+      "sourceName": "Panpour",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "511",
+      "showdownId": "pansage",
+      "name": "Pansage",
+      "sourceName": "Pansage",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "513",
+      "showdownId": "pansear",
+      "name": "Pansear",
+      "sourceName": "Pansear",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "504",
+      "showdownId": "patrat",
+      "name": "Patrat",
+      "sourceName": "Patrat",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "863",
+      "showdownId": "perrserker",
+      "name": "Perrserker",
+      "sourceName": "Perrserker",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "53",
+      "showdownId": "persian",
+      "name": "Persian",
+      "sourceName": "Persian",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "53_Alola",
+      "showdownId": "persianalola",
+      "name": "Persian-Alola",
+      "sourceName": "Alolan Persian",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "708",
+      "showdownId": "phantump",
+      "name": "Phantump",
+      "sourceName": "Phantump",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "172",
+      "showdownId": "pichu",
+      "name": "Pichu",
+      "sourceName": "Pichu",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "18",
+      "showdownId": "pidgeot",
+      "name": "Pidgeot",
+      "sourceName": "Pidgeot",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "18_Mega",
+      "showdownId": "pidgeotmega",
+      "name": "Pidgeot-Mega",
+      "sourceName": "Mega Pidgeot",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "17",
+      "showdownId": "pidgeotto",
+      "name": "Pidgeotto",
+      "sourceName": "Pidgeotto",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "16",
+      "showdownId": "pidgey",
+      "name": "Pidgey",
+      "sourceName": "Pidgey",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "499",
+      "showdownId": "pignite",
+      "name": "Pignite",
+      "sourceName": "Pignite",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "25",
+      "showdownId": "pikachu",
+      "name": "Pikachu",
+      "sourceName": "Pikachu",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "127",
+      "showdownId": "pinsir",
+      "name": "Pinsir",
+      "sourceName": "Pinsir",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "127_Mega",
+      "showdownId": "pinsirmega",
+      "name": "Pinsir-Mega",
+      "sourceName": "Mega Pinsir",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "137",
+      "showdownId": "porygon",
+      "name": "Porygon",
+      "sourceName": "Porygon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "474",
+      "showdownId": "porygonz",
+      "name": "Porygon-Z",
+      "sourceName": "Porygon-Z",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "233",
+      "showdownId": "porygon2",
+      "name": "Porygon2",
+      "sourceName": "Porygon2",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "57",
+      "showdownId": "primeape",
+      "name": "Primeape",
+      "sourceName": "Primeape",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "710",
+      "showdownId": "pumpkaboo",
+      "name": "Pumpkaboo",
+      "sourceName": "Pumpkaboo",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "247",
+      "showdownId": "pupitar",
+      "name": "Pupitar",
+      "sourceName": "Pupitar",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "509",
+      "showdownId": "purrloin",
+      "name": "Purrloin",
+      "sourceName": "Purrloin",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "668",
+      "showdownId": "pyroar",
+      "name": "Pyroar",
+      "sourceName": "Pyroar",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "668_Mega",
+      "showdownId": "pyroarmega",
+      "name": "Pyroar-Mega",
+      "sourceName": "Mega Pyroar",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "651",
+      "showdownId": "quilladin",
+      "name": "Quilladin",
+      "sourceName": "Quilladin",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "211",
+      "showdownId": "qwilfish",
+      "name": "Qwilfish",
+      "sourceName": "Qwilfish",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "211_Hisui",
+      "showdownId": "qwilfishhisui",
+      "name": "Qwilfish-Hisui",
+      "sourceName": "Hisuian Qwilfish",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "26",
+      "showdownId": "raichu",
+      "name": "Raichu",
+      "sourceName": "Raichu",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "26_Mega-X",
+      "showdownId": "raichumegax",
+      "name": "Raichu-Mega-X",
+      "sourceName": "Mega Raichu X",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "26_Mega-Y",
+      "showdownId": "raichumegay",
+      "name": "Raichu-Mega-Y",
+      "sourceName": "Mega Raichu Y",
+      "points": 19,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "280",
+      "showdownId": "ralts",
+      "name": "Ralts",
+      "sourceName": "Ralts",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "384",
+      "showdownId": "rayquaza",
+      "name": "Rayquaza",
+      "sourceName": "Rayquaza",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "384_Mega",
+      "showdownId": "rayquazamega",
+      "name": "Rayquaza-Mega",
+      "sourceName": "Mega Rayquaza",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "447",
+      "showdownId": "riolu",
+      "name": "Riolu",
+      "sourceName": "Riolu",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "821",
+      "showdownId": "rookidee",
+      "name": "Rookidee",
+      "sourceName": "Rookidee",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "315",
+      "showdownId": "roselia",
+      "name": "Roselia",
+      "sourceName": "Roselia",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "407",
+      "showdownId": "roserade",
+      "name": "Roserade",
+      "sourceName": "Roserade",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "479",
+      "showdownId": "rotom",
+      "name": "Rotom",
+      "sourceName": "Rotom",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "479_Fan",
+      "showdownId": "rotomfan",
+      "name": "Rotom-Fan",
+      "sourceName": "Rotom-Fan",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "479_Frost",
+      "showdownId": "rotomfrost",
+      "name": "Rotom-Frost",
+      "sourceName": "Rotom-Frost",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "479_Heat",
+      "showdownId": "rotomheat",
+      "name": "Rotom-Heat",
+      "sourceName": "Rotom-Heat",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "479_Mow",
+      "showdownId": "rotommow",
+      "name": "Rotom-Mow",
+      "sourceName": "Rotom-Mow",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "479_Wash",
+      "showdownId": "rotomwash",
+      "name": "Rotom-Wash",
+      "sourceName": "Rotom-Wash",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "867",
+      "showdownId": "runerigus",
+      "name": "Runerigus",
+      "sourceName": "Runerigus",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "302",
+      "showdownId": "sableye",
+      "name": "Sableye",
+      "sourceName": "Sableye",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "302_Mega",
+      "showdownId": "sableyemega",
+      "name": "Sableye-Mega",
+      "sourceName": "Mega Sableye",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "373",
+      "showdownId": "salamence",
+      "name": "Salamence",
+      "sourceName": "Salamence",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "373_Mega",
+      "showdownId": "salamencemega",
+      "name": "Salamence-Mega",
+      "sourceName": "Mega Salamence",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "551",
+      "showdownId": "sandile",
+      "name": "Sandile",
+      "sourceName": "Sandile",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "769",
+      "showdownId": "sandygast",
+      "name": "Sandygast",
+      "sourceName": "Sandygast",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "539",
+      "showdownId": "sawk",
+      "name": "Sawk",
+      "sourceName": "Sawk",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "664",
+      "showdownId": "scatterbug",
+      "name": "Scatterbug",
+      "sourceName": "Scatterbug",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "254",
+      "showdownId": "sceptile",
+      "name": "Sceptile",
+      "sourceName": "Sceptile",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "254_Mega",
+      "showdownId": "sceptilemega",
+      "name": "Sceptile-Mega",
+      "sourceName": "Mega Sceptile",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "212",
+      "showdownId": "scizor",
+      "name": "Scizor",
+      "sourceName": "Scizor",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "212_Mega",
+      "showdownId": "scizormega",
+      "name": "Scizor-Mega",
+      "sourceName": "Mega Scizor",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "545",
+      "showdownId": "scolipede",
+      "name": "Scolipede",
+      "sourceName": "Scolipede",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "545_Mega",
+      "showdownId": "scolipedemega",
+      "name": "Scolipede-Mega",
+      "sourceName": "Mega Scolipede",
+      "points": 19,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "952",
+      "showdownId": "scovillain",
+      "name": "Scovillain",
+      "sourceName": "Scovillain",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "952_Mega",
+      "showdownId": "scovillainmega",
+      "name": "Scovillain-Mega",
+      "sourceName": "Mega Scovillain",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "560",
+      "showdownId": "scrafty",
+      "name": "Scrafty",
+      "sourceName": "Scrafty",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "560_Mega",
+      "showdownId": "scraftymega",
+      "name": "Scrafty-Mega",
+      "sourceName": "Mega Scrafty",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "559",
+      "showdownId": "scraggy",
+      "name": "Scraggy",
+      "sourceName": "Scraggy",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "123",
+      "showdownId": "scyther",
+      "name": "Scyther",
+      "sourceName": "Scyther",
+      "points": 3,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "336",
+      "showdownId": "seviper",
+      "name": "Seviper",
+      "sourceName": "Seviper",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "319",
+      "showdownId": "sharpedo",
+      "name": "Sharpedo",
+      "sourceName": "Sharpedo",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "319_Mega",
+      "showdownId": "sharpedomega",
+      "name": "Sharpedo-Mega",
+      "sourceName": "Mega Sharpedo",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "372",
+      "showdownId": "shelgon",
+      "name": "Shelgon",
+      "sourceName": "Shelgon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "944",
+      "showdownId": "shroodle",
+      "name": "Shroodle",
+      "sourceName": "Shroodle",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "353",
+      "showdownId": "shuppet",
+      "name": "Shuppet",
+      "sourceName": "Shuppet",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "516",
+      "showdownId": "simipour",
+      "name": "Simipour",
+      "sourceName": "Simipour",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "512",
+      "showdownId": "simisage",
+      "name": "Simisage",
+      "sourceName": "Simisage",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "514",
+      "showdownId": "simisear",
+      "name": "Simisear",
+      "sourceName": "Simisear",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "865",
+      "showdownId": "sirfetchd",
+      "name": "Sirfetch’d",
+      "sourceName": "Sirfetch'd",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "227",
+      "showdownId": "skarmory",
+      "name": "Skarmory",
+      "sourceName": "Skarmory",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "227_Mega",
+      "showdownId": "skarmorymega",
+      "name": "Skarmory-Mega",
+      "sourceName": "Mega Skarmory",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "672",
+      "showdownId": "skiddo",
+      "name": "Skiddo",
+      "sourceName": "Skiddo",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "690",
+      "showdownId": "skrelp",
+      "name": "Skrelp",
+      "sourceName": "Skrelp",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "705",
+      "showdownId": "sliggoo",
+      "name": "Sliggoo",
+      "sourceName": "Sliggoo",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "705_Hisui",
+      "showdownId": "sliggoohisui",
+      "name": "Sliggoo-Hisui",
+      "sourceName": "Hisuian Sliggoo",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "80",
+      "showdownId": "slowbro",
+      "name": "Slowbro",
+      "sourceName": "Slowbro",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "80_Galar",
+      "showdownId": "slowbrogalar",
+      "name": "Slowbro-Galar",
+      "sourceName": "Galarian Slowbro",
+      "points": 6,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "80_Mega",
+      "showdownId": "slowbromega",
+      "name": "Slowbro-Mega",
+      "sourceName": "Mega Slowbro",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "199",
+      "showdownId": "slowking",
+      "name": "Slowking",
+      "sourceName": "Slowking",
+      "points": 13,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "199_Galar",
+      "showdownId": "slowkinggalar",
+      "name": "Slowking-Galar",
+      "sourceName": "Galarian Slowking",
+      "points": 15,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "685",
+      "showdownId": "slurpuff",
+      "name": "Slurpuff",
+      "sourceName": "Slurpuff",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "361",
+      "showdownId": "snorunt",
+      "name": "Snorunt",
+      "sourceName": "Snorunt",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "459",
+      "showdownId": "snover",
+      "name": "Snover",
+      "sourceName": "Snover",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "665",
+      "showdownId": "spewpa",
+      "name": "Spewpa",
+      "sourceName": "Spewpa",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "167",
+      "showdownId": "spinarak",
+      "name": "Spinarak",
+      "sourceName": "Spinarak",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "325",
+      "showdownId": "spoink",
+      "name": "Spoink",
+      "sourceName": "Spoink",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "682",
+      "showdownId": "spritzee",
+      "name": "Spritzee",
+      "sourceName": "Spritzee",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "931",
+      "showdownId": "squawkabilly",
+      "name": "Squawkabilly",
+      "sourceName": "Squawkabilly",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "7",
+      "showdownId": "squirtle",
+      "name": "Squirtle",
+      "sourceName": "Squirtle",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "398",
+      "showdownId": "staraptor",
+      "name": "Staraptor",
+      "sourceName": "Staraptor",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "398_Mega",
+      "showdownId": "staraptormega",
+      "name": "Staraptor-Mega",
+      "sourceName": "Mega Staraptor",
+      "points": 14,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "397",
+      "showdownId": "staravia",
+      "name": "Staravia",
+      "sourceName": "Staravia",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "396",
+      "showdownId": "starly",
+      "name": "Starly",
+      "sourceName": "Starly",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "121",
+      "showdownId": "starmie",
+      "name": "Starmie",
+      "sourceName": "Starmie",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "121_Mega",
+      "showdownId": "starmiemega",
+      "name": "Starmie-Mega",
+      "sourceName": "Mega Starmie",
+      "points": 20,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "120",
+      "showdownId": "staryu",
+      "name": "Staryu",
+      "sourceName": "Staryu",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "208",
+      "showdownId": "steelix",
+      "name": "Steelix",
+      "sourceName": "Steelix",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "208_Mega",
+      "showdownId": "steelixmega",
+      "name": "Steelix-Mega",
+      "sourceName": "Mega Steelix",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "618",
+      "showdownId": "stunfisk",
+      "name": "Stunfisk",
+      "sourceName": "Stunfisk",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "333",
+      "showdownId": "swablu",
+      "name": "Swablu",
+      "sourceName": "Swablu",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "317",
+      "showdownId": "swalot",
+      "name": "Swalot",
+      "sourceName": "Swalot",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "260",
+      "showdownId": "swampert",
+      "name": "Swampert",
+      "sourceName": "Swampert",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "260_Mega",
+      "showdownId": "swampertmega",
+      "name": "Swampert-Mega",
+      "sourceName": "Mega Swampert",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "684",
+      "showdownId": "swirlix",
+      "name": "Swirlix",
+      "sourceName": "Swirlix",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "700",
+      "showdownId": "sylveon",
+      "name": "Sylveon",
+      "sourceName": "Sylveon",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "663",
+      "showdownId": "talonflame",
+      "name": "Talonflame",
+      "sourceName": "Talonflame",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "978",
+      "showdownId": "tatsugiri",
+      "name": "Tatsugiri",
+      "sourceName": "Tatsugiri",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "978_Curly-Mega",
+      "showdownId": "tatsugiricurlymega",
+      "name": "Tatsugiri-Curly-Mega",
+      "sourceName": "Mega Tatsugiri",
+      "points": 16,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "498",
+      "showdownId": "tepig",
+      "name": "Tepig",
+      "sourceName": "Tepig",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "639",
+      "showdownId": "terrakion",
+      "name": "Terrakion",
+      "sourceName": "Terrakion",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "828",
+      "showdownId": "thievul",
+      "name": "Thievul",
+      "sourceName": "Thievul",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "538",
+      "showdownId": "throh",
+      "name": "Throh",
+      "sourceName": "Throh",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "957",
+      "showdownId": "tinkatink",
+      "name": "Tinkatink",
+      "sourceName": "Tinkatink",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "959",
+      "showdownId": "tinkaton",
+      "name": "Tinkaton",
+      "sourceName": "Tinkaton",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "958",
+      "showdownId": "tinkatuff",
+      "name": "Tinkatuff",
+      "sourceName": "Tinkatuff",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "255",
+      "showdownId": "torchic",
+      "name": "Torchic",
+      "sourceName": "Torchic",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "158",
+      "showdownId": "totodile",
+      "name": "Totodile",
+      "sourceName": "Totodile",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "848",
+      "showdownId": "toxel",
+      "name": "Toxel",
+      "sourceName": "Toxel",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "849",
+      "showdownId": "toxtricity",
+      "name": "Toxtricity",
+      "sourceName": "Toxtricity",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "252",
+      "showdownId": "treecko",
+      "name": "Treecko",
+      "sourceName": "Treecko",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "709",
+      "showdownId": "trevenant",
+      "name": "Trevenant",
+      "sourceName": "Trevenant",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "568",
+      "showdownId": "trubbish",
+      "name": "Trubbish",
+      "sourceName": "Trubbish",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "602",
+      "showdownId": "tynamo",
+      "name": "Tynamo",
+      "sourceName": "Tynamo",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "248",
+      "showdownId": "tyranitar",
+      "name": "Tyranitar",
+      "sourceName": "Tyranitar",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "248_Mega",
+      "showdownId": "tyranitarmega",
+      "name": "Tyranitar-Mega",
+      "sourceName": "Mega Tyranitar",
+      "points": 12,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "697",
+      "showdownId": "tyrantrum",
+      "name": "Tyrantrum",
+      "sourceName": "Tyrantrum",
+      "points": 5,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "696",
+      "showdownId": "tyrunt",
+      "name": "Tyrunt",
+      "sourceName": "Tyrunt",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "197",
+      "showdownId": "umbreon",
+      "name": "Umbreon",
+      "sourceName": "Umbreon",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "583",
+      "showdownId": "vanillish",
+      "name": "Vanillish",
+      "sourceName": "Vanillish",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "582",
+      "showdownId": "vanillite",
+      "name": "Vanillite",
+      "sourceName": "Vanillite",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "584",
+      "showdownId": "vanilluxe",
+      "name": "Vanilluxe",
+      "sourceName": "Vanilluxe",
+      "points": 4,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "134",
+      "showdownId": "vaporeon",
+      "name": "Vaporeon",
+      "sourceName": "Vaporeon",
+      "points": 9,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "543",
+      "showdownId": "venipede",
+      "name": "Venipede",
+      "sourceName": "Venipede",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "3",
+      "showdownId": "venusaur",
+      "name": "Venusaur",
+      "sourceName": "Venusaur",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "3_Mega",
+      "showdownId": "venusaurmega",
+      "name": "Venusaur-Mega",
+      "sourceName": "Mega Venusaur",
+      "points": 11,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "71",
+      "showdownId": "victreebel",
+      "name": "Victreebel",
+      "sourceName": "Victreebel",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "71_Mega",
+      "showdownId": "victreebelmega",
+      "name": "Victreebel-Mega",
+      "sourceName": "Mega Victreebel",
+      "points": 10,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "640",
+      "showdownId": "virizion",
+      "name": "Virizion",
+      "sourceName": "Virizion",
+      "points": 8,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "666",
+      "showdownId": "vivillon",
+      "name": "Vivillon",
+      "sourceName": "Vivillon",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "721",
+      "showdownId": "volcanion",
+      "name": "Volcanion",
+      "sourceName": "Volcanion",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "505",
+      "showdownId": "watchog",
+      "name": "Watchog",
+      "sourceName": "Watchog",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "70",
+      "showdownId": "weepinbell",
+      "name": "Weepinbell",
+      "sourceName": "Weepinbell",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "544",
+      "showdownId": "whirlipede",
+      "name": "Whirlipede",
+      "sourceName": "Whirlipede",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "40",
+      "showdownId": "wigglytuff",
+      "name": "Wigglytuff",
+      "sourceName": "Wigglytuff",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "767",
+      "showdownId": "wimpod",
+      "name": "Wimpod",
+      "sourceName": "Wimpod",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "716",
+      "showdownId": "xerneas",
+      "name": "Xerneas",
+      "sourceName": "Xerneas",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "562",
+      "showdownId": "yamask",
+      "name": "Yamask",
+      "sourceName": "Yamask",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "562_Galar",
+      "showdownId": "yamaskgalar",
+      "name": "Yamask-Galar",
+      "sourceName": "Galarian Yamask",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "717",
+      "showdownId": "yveltal",
+      "name": "Yveltal",
+      "sourceName": "Yveltal",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "335",
+      "showdownId": "zangoose",
+      "name": "Zangoose",
+      "sourceName": "Zangoose",
+      "points": 2,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "807",
+      "showdownId": "zeraora",
+      "name": "Zeraora",
+      "sourceName": "Zeraora",
+      "points": 17,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "807_Mega",
+      "showdownId": "zeraoramega",
+      "name": "Zeraora-Mega",
+      "sourceName": "Mega Zeraora",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "41",
+      "showdownId": "zubat",
+      "name": "Zubat",
+      "sourceName": "Zubat",
+      "points": 1,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "718",
+      "showdownId": "zygarde",
+      "name": "Zygarde",
+      "sourceName": "Zygarde",
+      "points": 19,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "718_10%",
+      "showdownId": "zygarde10",
+      "name": "Zygarde-10%",
+      "sourceName": "Zygarde-10%",
+      "points": 7,
+      "status": "allowed"
+    },
+    {
+      "pokemonId": "718_Complete",
+      "showdownId": "zygardecomplete",
+      "name": "Zygarde-Complete",
+      "sourceName": "Zygarde-Complete",
+      "points": null,
+      "status": "banned"
+    },
+    {
+      "pokemonId": "718_Mega",
+      "showdownId": "zygardemega",
+      "name": "Zygarde-Mega",
+      "sourceName": "Mega Zygarde",
+      "points": null,
+      "status": "banned"
+    }
+  ]
+}

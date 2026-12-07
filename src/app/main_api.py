@@ -7,6 +7,7 @@ from pathlib import Path
 from Discord_API.Discord_API import router as discord_auth_router
 from Draft.draft_api import router as draft_router
 from Team_Info_API.Team_Info_API import router as team_router
+from Pokemon_API.pokemon_api import router as pokemon_router
 from config import SESSION_SECRET
 from websocket_manager import manager
 
@@ -54,3 +55,4 @@ async def draft_websocket(websocket: WebSocket):
 app.include_router(discord_auth_router)
 app.include_router(draft_router)
 app.include_router(team_router)
+app.include_router(pokemon_router)

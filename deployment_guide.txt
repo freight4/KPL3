@@ -55,3 +55,51 @@ region =  the region our container is in (keep the same always)
 service-name = the container built on AWS (keep the same, if you are to change consult with Dev first)
 label = the name of the docker image your trying to push
 image = the exact name and the version of the image you are trying to push 
+
+
+
+========================================
+    First-Time Setup (Install Dependencies)
+========================================
+node_modules folders are NOT committed to git. After cloning the repo (or pulling
+changes to package.json), install them in BOTH places:
+
+Step 1: Root app (Angular)
+cd <repo root>
+npm install
+
+Step 2: Data generation scripts
+cd scripts
+npm install
+
+Notes:
+- Use `npm ci` instead of `npm install` for an exact install from package-lock.json.
+- If npm fails with EPERM on Windows, close VS Code / pause antivirus, delete the
+  node_modules folder, and run the install again.
+
+
+
+========================================
+    Updating Pokemon Data For A Season
+========================================
+Pokemon data is no longer stored in the app. It lives in the MySQL Pokemon
+table and the app loads it from the backend (GET /pokemon?season=...).
+Full details: scripts/scripts-README.md
+
+Step 1: Generate (overwrites scripts/outputs/<season>/)
+cd scripts
+npm run generate -- s4
+
+Step 2: Load into MySQL (replaces that season's rows), from the repo root
+python scripts/db/load_pokemon.py s4
+
+Step 3: Copy that season's sprites into the app (overwrites src/assets/sprites/)
+cd scripts
+npm run publish-sprites -- s4
+
+Notes:
+- s3 is frozen (hand-edited league data); generate refuses to overwrite it.
+- The season the app shows is set in src/app/services/draft-season.ts.
+- Database schema: scripts/db/schema.sql (migrations in scripts/db/migrations/).
+- Env files live in env/ at the repo root (git-ignored): database.env (KPL_DB_*) and discord.env (Discord settings, SESSION_SECRET).
+  src/app/config.py loads both; db_connection.py and scripts/db/load_pokemon.py load database.env.

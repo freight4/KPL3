@@ -142,6 +142,21 @@ or move/copy an existing node_modules in if package-lock.json is identical.
 Gitignored/untracked files (e.g. `src/app/Database/generate-pokemon.ts`) also
 need to be copied by hand.
 
+### Rebuilding folders that are not meant to be committed
+These are rebuilt from the repo; never commit them by hand. They are gitignored, except
+that `main_4` still tracks an old copy of `node_modules` (a separate clean-up PR will untrack
+it). Until then, don't `git add -A` blindly after an `npm install`: check `git status` first.
+
+| Folder / files | How to rebuild |
+|----------------|----------------|
+| `node_modules/` (repo root, the Angular app) | `npm ci` in the repo root |
+| `scripts/node_modules/` (data tooling) | `cd scripts` then `npm ci`. This also builds Showdown (about a minute) |
+| `__pycache__/`, `*.pyc` | Nothing to do: Python recreates them the first time the backend or a script runs |
+| `dist/` (Angular build) | `npm run build` in the repo root |
+| `scripts/outputs/<season>/` | `cd scripts` then `npm run generate -- s4`, then load into MySQL. Full steps, including the safe `--out` preview: `scripts/scripts-README.md` ("Rebuild the outputs") |
+| `public/sprite_folder/sprites/` | `cd scripts` then `npm run publish-sprites -- s4` |
+| `env/` | Not rebuildable (secrets): copy it from another worktree, see below |
+
 ### The `env/` folder (backend secrets)
 The backend's env files live in `env/` at the repo root, outside `src/app`, and the
 whole folder is gitignored (`/env/`), so a new worktree starts without it. Copy it over:

@@ -1,0 +1,18 @@
+{
+  "levitate":      { "name": "Levitate",        "relations": { "Ground": 0 } },
+  "eartheater":    { "name": "Earth Eater",     "relations": { "Ground": 0 } },
+  "flashfire":     { "name": "Flash Fire",      "relations": { "Fire": 0 } },
+  "wellbakedbody": { "name": "Well-Baked Body", "relations": { "Fire": 0 } },
+  "waterabsorb":   { "name": "Water Absorb",    "relations": { "Water": 0 } },
+  "stormdrain":    { "name": "Storm Drain",     "relations": { "Water": 0 } },
+  "dryskin":       { "name": "Dry Skin",        "relations": { "Water": 0, "Fire": 1.25 } },
+  "voltabsorb":    { "name": "Volt Absorb",     "relations": { "Electric": 0 } },
+  "lightningrod":  { "name": "Lightning Rod",   "relations": { "Electric": 0 } },
+  "motordrive":    { "name": "Motor Drive",     "relations": { "Electric": 0 } },
+  "sapsipper":     { "name": "Sap Sipper",      "relations": { "Grass": 0 } },
+  "thickfat":      { "name": "Thick Fat",       "relations": { "Fire": 0.5, "Ice": 0.5 } },
+  "heatproof":     { "name": "Heatproof",       "relations": { "Fire": 0.5 } },
+  "waterbubble":   { "name": "Water Bubble",    "relations": { "Fire": 0.5 } },
+  "purifyingsalt": { "name": "Purifying Salt",  "relations": { "Ghost": 0.5 } },
+  "fluffy":        { "name": "Fluffy",          "relations": { "Fire": 2 }, "notes": "Also halves contact damage; that part is not a type relation." }
+}

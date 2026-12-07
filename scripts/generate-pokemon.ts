@@ -3,6 +3,11 @@ import * as path from "path";
 import * as PS from "pokemon-showdown";
 const Dex = PS.Dex;
 import { Pokemon } from "@classes/Pokemon";
+import { getSeason, SEASONS, SEASON_ALIASES } from "./lib/season-config";
+import { filterSpecies, rawSpecies } from "./lib/filters";
+import { attachExternal, loadBoards } from "./lib/external-boards";
+import { assignTierCostCustom } from "./lib/scoring";
+import { installedShowdownCommit } from "./lib/showdown-version";
 
 type Mismatch = { name: string; field: string; showdown: unknown; pokeapi: unknown };
 
@@ -55,7 +60,7 @@ async function enrichFromPokeApi(pokemonList: Pokemon[], rawSpecs: any[]): Promi
         pokemonList[index].applyLearnset(data.moves.map((m: any) => m.move.name));
         mismatches.push(...compareRecords(sd, data));
       } catch (err) {
-        console.warn(`Failed to fetch learnset for ${sd.name}:`, err);
+        // Recorded in generation-report.json (learnsets.failed and mismatches)
         (pokemonList[index] as any).learnsetFailed = true;
         mismatches.push({
           name: sd.name,
@@ -82,76 +87,82 @@ async function findPokeApiOnly(dex: any): Promise<Mismatch[]> {
     .map(p => ({ name: p.name, field: "missing_in_showdown", showdown: null, pokeapi: p.name }));
 }
 
-// Configuration
-const tiers = ['OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'];
-const banned = [
-  'Ogerpon-Teal-Tera', 
-  'Ogerpon-Wellspring-Tera', 
-  'Ogerpon-Cornerstone-Tera', 
-  "Pikachu-Original", 
-  "Pikachu-Hoenn", 
-  "Pikachu-Sinnoh", 
-  "Pikachu-Unova", 
-  "Pikachu-Kalos", 
-  "Pikachu-Alola", 
-  "Pikachu-Partner", 
-  "Pikachu-Starter", 
-  "Pikachu-World", 
-  "Pikachu-Rock-Star", 
-  "Pikachu-Belle", 
-  "Pikachu-Pop-Star", 
-  "Pikachu-PhD", 
-  "Pikachu-Libre", 
-  "Pikachu-Cosplay"
-];
-
-// Modes: which Showdown dex to read, how the output is labelled, and where learnsets come from
-//   moveSource "showdown": learnsets from the dex's own movepools (no PokeAPI calls, no mismatches.json)
-//   moveSource "pokeapi":  learnsets from PokeAPI, plus the Showdown vs PokeAPI mismatches.json report
-// Run with: npm run generate -- <mode>  (or the generate:gen9ou / generate:champions shortcuts)
-type Mode = { dex: any; formatName: string; draftSeason: string; moveSource: "showdown" | "pokeapi"; requireInGame: boolean };
-const MODES: Record<string, Mode> = {
-  gen9ou: { dex: Dex, formatName: "gen9ou", draftSeason: "s3", moveSource: "pokeapi", requireInGame: false },
-  // In the champions mod, species not in the game are flagged isNonstandard (e.g. "Past")
-  champions: { dex: Dex.mod("champions"), formatName: "champions", draftSeason: "s4", moveSource: "showdown", requireInGame: true },
-};
-
 // Showdown move id/name -> PokeAPI-style slug (e.g. "Throat Chop" -> "throat-chop")
 const moveSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+const USAGE = `Usage: npm run generate -- <season> [--out <dir>] [--force]
+  seasons: ${Object.keys(SEASONS).join(" | ")}  (old names: ${Object.keys(SEASON_ALIASES).join(", ")})
+  --out <dir>  write to <dir> instead of scripts/outputs/<season>/
+  --force      allow overwriting a frozen season's outputs`;
+
+function parseArgs(argv: string[]) {
+  const outIdx = argv.indexOf("--out");
+  const out = outIdx >= 0 ? argv[outIdx + 1] : undefined;
+  if (outIdx >= 0 && (!out || out.startsWith("--"))) throw new Error("--out needs a directory");
+  // Positional args, skipping flags and the value that follows --out
+  const positional = argv.filter((a, i) => !a.startsWith("--") && !(outIdx >= 0 && i === outIdx + 1));
+  return { seasonName: positional[0], out, force: argv.includes("--force") };
+}
+
+const writeJson = (file: string, data: unknown) => fs.writeFileSync(file, JSON.stringify(data, null, 2), "utf8");
+
+const countBy = <T>(items: T[], key: (x: T) => string) =>
+  items.reduce<Record<string, number>>((m, x) => ((m[key(x)] = (m[key(x)] ?? 0) + 1), m), {});
+
 // Main execution
 async function generatePokemonData() {
-  const args = process.argv.slice(2);
-  const modeName = args.find(a => !a.startsWith("--"));
-  const mode = modeName ? MODES[modeName] : undefined;
-  if (!modeName || !mode) {
-    const options = Object.keys(MODES).join(" | ");
-    console.error(modeName ? `❌ Unknown mode "${modeName}".` : "❌ No mode given.");
-    console.error(`Usage: npm run generate -- <mode>   (modes: ${options})`);
+  const { seasonName, out, force } = parseArgs(process.argv.slice(2));
+  const config = getSeason(seasonName);
+  if (!config) {
+    console.error(seasonName ? `❌ Unknown season "${seasonName}".` : "❌ No season given.");
+    console.error(USAGE);
     process.exit(1);
   }
-  const dex = mode.dex;
 
-  console.log(`🔍 [${modeName}] Fetching Pokemon species data from Pokemon Showdown...`);
+  const outputDir = out ? path.resolve(out) : path.join(__dirname, "outputs", config.season);
+  if (config.frozen && !out && !force) {
+    console.error(`❌ Season ${config.season} is frozen: outputs/${config.season}/pokemon-data.json holds hand-edited league data.`);
+    console.error("   Use --out <dir> to regenerate it somewhere else, or --force to overwrite it.");
+    process.exit(1);
+  }
 
-  // Get raw species data
-  const raw_specs = dex.species.all().filter((obj: any) =>
-    tiers.includes(obj.tier ?? "") &&
-    !banned.includes(obj.name) &&
-    (!mode.requireInGame || (obj.exists && !obj.isNonstandard))
-  );
+  // The season's data must come from the Showdown commit it was configured for
+  const installed = installedShowdownCommit(__dirname);
+  if (config.showdownCommit && installed !== config.showdownCommit) {
+    console.error(`❌ Season ${config.season} needs pokemon-showdown commit ${config.showdownCommit},`);
+    console.error(`   but ${installed ? `commit ${installed}` : "an npm release"} is installed.`);
+    console.error(`   Set that commit in scripts/package.json and run npm install (see scripts-README.md).`);
+    process.exit(1);
+  }
 
-  console.log(`📊 Found ${raw_specs.length} Pokemon`);
+  // Everything the run decided, in full, for generation-report.json. The console only tracks progress.
+  const report: Record<string, any> = {
+    generatedAt: new Date().toISOString(),
+    season: config.season,
+    formatName: config.formatName,
+    showdown: { dexMod: config.dexMod, installedCommit: installed ?? "npm release" },
+  };
 
-  // Create Pokemon objects, labelled with format / season
-  const pokemonList = raw_specs.map((sp: any) => {
-    const pokemon = new Pokemon({
-      ...sp,
-      format_name: mode.formatName,
-      draft_season: mode.draftSeason,
-      tier_custom: "",
-    });
-    if (mode.moveSource === "showdown") {
+  const dex = config.dexMod ? Dex.mod(config.dexMod as any) : Dex;
+  console.log(`🔍 [${config.season}] Generating from Showdown (${config.dexMod ?? "base"} dex, ${installed ? `commit ${installed.slice(0, 7)}` : "npm release"})`);
+
+  // 1. Raw: every species in the dex, or only in-game ones when requireInGame is on
+  const all = dex.species.all();
+  const raw = rawSpecies(all, config);
+  report.raw = { species: raw.length, speciesInDex: all.length, requireInGame: config.requireInGame };
+
+  // 2. Filters -> the season's pool
+  console.log("🔎 Filtering...");
+  const { kept, stages, added } = filterSpecies(raw, config, dex, __dirname);
+  report.filters = stages.map(s => ({ name: s.name, removedCount: s.removed.length, remaining: s.remaining, removed: s.removed }));
+  report.manualAdditions = added;
+  report.pool = { count: kept.length, byTier: countBy(kept, (sp: any) => sp.tier) };
+
+  // 3. Build Pokemon objects
+  console.log(`🧱 Building ${kept.length} Pokemon (learnsets from ${config.moveSource === "pokeapi" ? "PokeAPI" : "Showdown"})...`);
+  const pokemonList: Pokemon[] = kept.map((sp: any) => {
+    const pokemon = new Pokemon({ ...sp, formatName: config.formatName, draftSeason: config.season });
+    if (config.moveSource === "showdown") {
       // Learnsets from Showdown (handles formes and pre-evolutions for this dex)
       const moves = [...dex.species.getMovePool(sp.id)].map((id: string) => moveSlug(dex.moves.get(id).name));
       pokemon.applyLearnset(moves);
@@ -159,43 +170,130 @@ async function generatePokemonData() {
     return pokemon;
   });
 
+  const ids = pokemonList.map(p => p.id);
+  const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (dupIds.length) throw new Error(`Duplicate Pokemon ids: ${dupIds.join(", ")}`);
+
   // PokeAPI path: learnsets + mismatch report
   let mismatches: Mismatch[] | null = null;
-  if (mode.moveSource === "pokeapi") {
+  if (config.moveSource === "pokeapi") {
     console.log("🌐 Fetching learnsets from PokeAPI...");
-    mismatches = await enrichFromPokeApi(pokemonList, raw_specs);
+    mismatches = await enrichFromPokeApi(pokemonList, kept);
     try {
       mismatches.push(...await findPokeApiOnly(dex));
     } catch (err) {
-      console.warn("Could not fetch PokeAPI Pokemon list:", err);
+      mismatches.push({ name: "(all)", field: "pokeapi_list", showdown: null, pokeapi: `could not fetch: ${(err as Error).message}` });
     }
   }
+  report.learnsets = {
+    source: config.moveSource,
+    failed: pokemonList.filter(p => (p as any).learnsetFailed).map(p => p.name),
+  };
 
-  const outputDir = path.join(__dirname, "..", "src", "app", "outputs", "current");
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
+  // 4. External boards + custom points
+  if (config.externalSources.length) {
+    console.log("🎯 Scoring against external boards...");
+    const boards = loadBoards(config.externalSources, __dirname);
+    const attach = attachExternal(pokemonList, kept, boards, config.externalAliases);
+    const maxPoints = Object.fromEntries(boards.map(b => [b.source, b.maxPoints]));
+    const score = assignTierCostCustom(pokemonList, config.tierRanges, maxPoints, config.costAdjust);
+
+    // Points given out per tier, to check against tierRanges
+    const byTier: Record<string, { count: number; range: [number, number] | null; min: number | null; max: number | null }> = {};
+    for (const p of pokemonList) {
+      const t = (byTier[p.tier] ??= { count: 0, range: config.tierRanges[p.tier] ?? null, min: null, max: null });
+      t.count++;
+      if (p.tierCostCustom !== null) {
+        t.min = t.min === null ? p.tierCostCustom : Math.min(t.min, p.tierCostCustom);
+        t.max = t.max === null ? p.tierCostCustom : Math.max(t.max, p.tierCostCustom);
+      }
+    }
+
+    report.externalBoards = {
+      sources: config.externalSources.map((s, i) => ({ ...s, source: boards[i].source, maxPoints: boards[i].maxPoints })),
+      aliases: config.externalAliases ?? {},
+      matched: attach.matched,
+      inherited: attach.inherited,
+      onNoBoard: attach.missing,
+    };
+    report.scoring = {
+      scored: score.scored,
+      unscored: pokemonList.length - score.scored,
+      byTier,
+      tierHasNoRange: score.noRange,
+      noBoardValue: score.noExternal,
+      bannedOrDisabled: score.bannedOrDisabled,
+    };
+
+    // Counts of Pokemon per tier and custom cost, for a high-level look at how to adjust costs.
+    // Tiers are in tierRanges order; costs ascending; Pokemon with no cost are counted by reason.
+    const tierOrder = Object.keys(config.tierRanges);
+    const tierPos = (t: string) => (tierOrder.includes(t) ? tierOrder.indexOf(t) : tierOrder.length);
+    const tiers = [...new Set(score.details.map(d => d.tier))].sort((a, b) => tierPos(a) - tierPos(b) || a.localeCompare(b));
+    report.costBreakdown = Object.fromEntries(tiers.map(tier => {
+      const inTier = score.details.filter(d => d.tier === tier);
+      const costs = countBy(inTier.filter(d => d.tierCostCustom !== null), d => String(d.tierCostCustom));
+      const sortedCosts = Object.fromEntries(Object.entries(costs).sort((x, y) => Number(x[0]) - Number(y[0])));
+      const noCost = countBy(inTier.filter(d => d.tierCostCustom === null), d => d.note ?? "unscored");
+
+      // One row per distinct score (tied Pokemon share a row): how many, which board values produced it,
+      // and the percentile and cost the range logic gave it. Lowest score first.
+      const scored = inTier.filter(d => d.boardScore !== null);
+      const byScore = [...new Set(scored.map(d => d.boardScore as number))].sort((x, y) => x - y).map(score => {
+        const group = scored.filter(d => d.boardScore === score);
+        const boardValues = countBy(group, d => Object.entries(d.boards).map(([src, b]) => `${src}=${b.value ?? b.status}`).join(", "));
+        return { score, count: group.length, percentile: group[0].percentile, tierCostCustom: group[0].tierCostCustom, boardValues };
+      });
+      return [tier, { count: inTier.length, range: config.tierRanges[tier] ?? null, byScore, byCost: sortedCosts, noCost }];
+    }));
+    report.costTotals = Object.fromEntries(
+      Object.entries(countBy(score.details.filter(d => d.tierCostCustom !== null), d => String(d.tierCostCustom)))
+        .sort((x, y) => Number(x[0]) - Number(y[0])));
   }
 
-  // Write to JSON
-  const outputPath = path.join(outputDir, "pokemon-data.json");
-  fs.writeFileSync(outputPath, JSON.stringify(pokemonList, null, 2), "utf8");
-  console.log(`✅ Pokemon data written to ${outputPath}`);
-
-  // Optional: Write raw specs for debugging
-  const rawOutputPath = path.join(outputDir, "pokemon-raw.json");
-  fs.writeFileSync(rawOutputPath, JSON.stringify(raw_specs, null, 2), "utf8");
-  console.log(`✅ Raw specs written to ${rawOutputPath}`);
-
-  // mismatches.json only belongs to the run that made it: remove any left over from a previous run
-  const mismatchPath = path.join(outputDir, "mismatches.json");
-  if (!mismatches && fs.existsSync(mismatchPath)) {
-    fs.unlinkSync(mismatchPath);
-    console.log("🧹 Removed stale mismatches.json from a previous run");
+  // Sprite check: public/sprite_folder/sprites/<id>.png for every Pokemon in the pool
+  const spriteDir = path.resolve(__dirname, "..", "public", "sprite_folder", "sprites");
+  if (fs.existsSync(spriteDir)) {
+    const files = new Set(fs.readdirSync(spriteDir));
+    const have = pokemonList.filter(p => files.has(`${p.id}.png`));
+    const missing = pokemonList.filter(p => !files.has(`${p.id}.png`));
+    report.sprites = {
+      folder: spriteDir,
+      total: pokemonList.length,
+      available: have.length,
+      missing: missing.length,
+      availableIds: have.map(p => p.id),
+      missingList: missing.map(p => ({ id: p.id, name: p.name })),
+    };
+  } else {
+    report.sprites = { folder: spriteDir, error: "folder not found" };
   }
-  if (mismatches) {
-    fs.writeFileSync(mismatchPath, JSON.stringify(mismatches, null, 2), "utf8");
-    console.log(`⚠️  ${mismatches.length} mismatched records written to ${mismatchPath}`);
+
+  // 5. Write
+  fs.mkdirSync(outputDir, { recursive: true });
+  const written: string[] = [];
+  const write = (file: string, data: unknown) => { writeJson(path.join(outputDir, file), data); written.push(file); };
+
+  write("pokemon-raw.json", raw);
+  write("pokemon-data.json", pokemonList);
+
+  // Showdown vs PokeAPI differences (PokeAPI seasons) go in the report, not a file of their own
+  if (mismatches) report.mismatches = { count: mismatches.length, records: mismatches };
+
+  // A mismatches.json from before it moved into the report would be stale
+  const oldMismatchPath = path.join(outputDir, "mismatches.json");
+  if (fs.existsSync(oldMismatchPath)) {
+    fs.unlinkSync(oldMismatchPath);
+    console.log("🧹 Removed old mismatches.json (now part of generation-report.json)");
   }
+
+  report.filesWritten = [...written, "generation-report.json"];
+  write("generation-report.json", report);
+
+  console.log(`✅ [${config.season}] Done: ${pokemonList.length} Pokemon (from ${raw.length} raw species)` +
+    (report.scoring ? `, ${report.scoring.scored} scored` : ""));
+  console.log(`   Wrote to ${outputDir}: ${written.join(", ")}`);
+  console.log("   Details (filters, board matches, scoring): generation-report.json");
 }
 
 // Run the script

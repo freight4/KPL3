@@ -24,12 +24,7 @@
                 "glob": "**/*",
                 "input": "public"
               },
-              "src/assets",
-              {
-                "glob": "**/*",
-                "input": "src/app/outputs",
-                "output": "/app/outputs"
-              }
+              "src/assets"
             ],
             "styles": [
               "src/styles.css"

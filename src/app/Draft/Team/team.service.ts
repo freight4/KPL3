@@ -4,12 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { Pokemon } from '../../classes/Pokemon';
 import { Team } from './team.model';
+import { DRAFT_SEASON } from '../../services/draft-season';
 
 export interface DraftUpdate {
   action: 'pokemon_drafted' | 'pokemon_removed';
   discord_id: string;
   team_name: string;
-  dex_number: number;
+  draft_season: string;
+  pokemon_id: string;
 }
 
 @Injectable({
@@ -38,25 +40,25 @@ export class TeamService {
     );
   }
 
-  saveDraftPick(dexNumber: number): Observable<any> {
+  saveDraftPick(pokemonId: string): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/draft/pick`,
-      { dex_number: dexNumber },
+      { pokemon_id: pokemonId, draft_season: DRAFT_SEASON },
       { withCredentials: true }
     );
   }
 
-  deleteDraftPick(dexNumber: number): Observable<any> {
+  deleteDraftPick(pokemonId: string): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/draft/delete_pick`,
-      { dex_number: dexNumber },
+      { pokemon_id: pokemonId, draft_season: DRAFT_SEASON },
       { withCredentials: true }
     );
   }
 
   getDraftedTeams(): Observable<any> {
   return this.http.get(
-    `${this.apiUrl}/draft/teams`,
+    `${this.apiUrl}/draft/teams?season=${DRAFT_SEASON}`,
     { withCredentials: true }
   );
 }
@@ -107,7 +109,7 @@ connectToDraft(): void {
       console.log('Parsed update:', data);
       console.log('Action:', data.action);
       console.log('Team:', data.team_name);
-      console.log('Dex Number:', data.dex_number);
+      console.log('Pokemon ID:', data.pokemon_id);
       console.log('Discord ID:', data.discord_id);
 
       // Send update to Draft component

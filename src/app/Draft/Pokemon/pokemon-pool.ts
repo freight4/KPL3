@@ -1,36 +1,18 @@
 import { DraftPokemon } from '../Team/draft-pokemon.model';
-// Static import version (for build-time JSON)
-import pokemonJson from './Pokemon.json';
-export function getPokemonPool(): DraftPokemon[] {
-  return (pokemonJson as any[]).map(p => ({
+import { Pokemon } from '../../classes/Pokemon';
+
+// Builds the draft pool from the season's Pokemon (PokedexService.loadPokemonList(), which reads the Pokemon table).
+// Everything comes from the Pokemon class: id (dex number + forme), spritePath and tierCost.
+export function getPokemonPool(pokemon: Pokemon[]): DraftPokemon[] {
+  return pokemon.map(p => ({
+    id: p.id,
     num: p.num,
+    forme: p.forme,
     name: p.name,
     tier: p.tier,
-    cost: getDefaultCost(p.tier),
-    isTeraCaptain: false,
-    sprite: !p.forme || p.forme.trim() === ""
-      ? `/sprites/${p.num}.png`
-      : `/sprites/${p.num}_${p.forme}.png`
+    cost: p.tierCost,
+    isTeraCaptain: p.isTeraCaptain,
+    sprite: p.spritePath,
+    types: p.types
   }));
 }
-
-function getDefaultCost(tier: string): number {
-  switch (tier) {
-    case 'OU': return 10;
-    case 'UUBL': return 9;
-    case 'UU': return 8;
-    case 'RUBL': return 7;
-    case 'RU': return 6;
-    case 'NUBL': return 5;
-    case 'NU': return 4;
-    case 'PUBL': return 4;
-    case 'PU': return 3;
-    case 'ZUBL': return 3;
-    case 'ZU': return 2;
-    case 'NFE': return 2;
-    case 'LC': return 2;
-    default: return 100;
-  }
-}
-
-

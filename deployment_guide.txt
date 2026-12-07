@@ -20,8 +20,19 @@ ng serve --port 4200
 ========================================
              Build Docker Image
 ======================================== 
-Command:
+Push New Image:
+
+Step 1: Build the Image
 docker build -t kpl-angular:latest .
+
+Step 2: Stop Old Container:
+docker stop kpl-angular-app
+
+Step 3: Remove Old Container:
+docker rm kpl-angular-app
+
+Step 4: Run the New Container:
+docker run -d --name kpl-angular-app -p 4200:80 kpl-angular:latest
 
 Argument
 kpl-angular = the name of the image you want to give it

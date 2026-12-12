@@ -117,10 +117,10 @@ ngOnDestroy(): void {
   }
 
   removePokemon(team: Team, pokemon: Pokemon) {
-    this.teamService.deleteDraftPick(pokemon.num).subscribe({
+    this.teamService.deleteDraftPick(pokemon.id).subscribe({
     next: () => {
       team.pokemon = team.pokemon.filter(
-        p => p.num !== pokemon.num
+        p => p.id !== pokemon.id
       );
     },
     error: (err) => {
@@ -193,7 +193,7 @@ ngOnDestroy(): void {
 
   isDrafted(p: Pokemon): boolean {
     return this.teams.some(team =>
-      team.pokemon.some(d => d.name === p.name)
+      team.pokemon.some(d => d.id === p.id)
     );
   }
 
@@ -239,7 +239,7 @@ ngOnDestroy(): void {
   }
 
   //save to DB 
-  this.teamService.saveDraftPick(p.num).subscribe({
+  this.teamService.saveDraftPick(p.id).subscribe({
     next: (response) => {
       console.log('Successfully saved draft pick:', response);
     },
@@ -294,17 +294,17 @@ ngOnDestroy(): void {
           .map((poke: any): Pokemon | undefined => {
 
             console.log('\nMatching Pokemon:');
-            console.log('Database Dex Number:', poke.dex_number);
+            console.log('Database Pokemon ID:', poke.pokemon_id);
             console.log('Database Pokemon Name:', poke.pokemon_Name);
 
+            // Match on id (dex number + forme), so Megas and other formes don't collide with their base
             const matchedPokemon = this.pokemonPool.find(
-              (p: Pokemon) =>
-                Number(p.num) === Number(poke.dex_number)
+              (p: Pokemon) => p.id === poke.pokemon_id
             );
 
             if (!matchedPokemon) {
               console.warn(
-                `WARNING: No Pokemon found in Pokedex for Dex Number ${poke.dex_number}`
+                `WARNING: No Pokemon found in Pokedex for id ${poke.pokemon_id}`
               );
             } else {
               console.log('Successfully matched Pokemon:', matchedPokemon.name);

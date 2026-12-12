@@ -92,10 +92,10 @@ async def save_draft_pick(
         # Insert draft pick into Team table
         cursor.execute(
             """
-            INSERT INTO Team (discord_id, dex_number)
-            VALUES (%s, %s)
+            INSERT INTO Team (discord_id, draft_season, pokemon_id)
+            VALUES (%s, %s, %s)
             """,
-            (discord_id, pick.dex_number)
+            (discord_id, pick.draft_season, pick.pokemon_id)
         )
 
         connection.commit()
@@ -105,13 +105,15 @@ async def save_draft_pick(
             "action": "pokemon_drafted",
             "discord_id": discord_id,
             "team_name": db_user["team_name"],
-            "dex_number": pick.dex_number
+            "draft_season": pick.draft_season,
+            "pokemon_id": pick.pokemon_id
         })
 
         return {
             "success": True,
             "discord_id": discord_id,
-            "dex_number": pick.dex_number,
+            "draft_season": pick.draft_season,
+            "pokemon_id": pick.pokemon_id,
             "message": "Draft pick successfully saved"
         }
 
@@ -179,9 +181,9 @@ async def delete_draft_pick(
         cursor.execute(
             """
             DELETE FROM Team
-            WHERE discord_id = %s AND dex_number = %s
+            WHERE discord_id = %s AND draft_season = %s AND pokemon_id = %s
             """,
-            (discord_id, pick.dex_number)
+            (discord_id, pick.draft_season, pick.pokemon_id)
         )
 
         connection.commit()
@@ -189,7 +191,8 @@ async def delete_draft_pick(
         return {
             "success": True,
             "discord_id": discord_id,
-            "dex_number": pick.dex_number,
+            "draft_season": pick.draft_season,
+            "pokemon_id": pick.pokemon_id,
             "message": "Draft pick successfully deleted"
         }
 
@@ -203,7 +206,7 @@ async def delete_draft_pick(
 
 
         ###########
-def retreive_team_info():
+def retreive_team_info(season):
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -212,16 +215,19 @@ def retreive_team_info():
             """
             SELECT
                 t.discord_id,
-                t.dex_number,
-                p.pokemon_Name,
+                t.pokemon_id,
+                p.name AS pokemon_Name,
                 ti.team_name
             FROM Team t
             INNER JOIN Pokemon p
-                ON t.dex_number = p.dex_number
+                ON p.draft_season = t.draft_season
+                AND p.pokemon_id = t.pokemon_id
             INNER JOIN Team_Info ti
                 ON ti.discord_id = t.discord_id
-            ORDER BY ti.team_name, t.dex_number
-            """
+            WHERE t.draft_season = %s
+            ORDER BY ti.team_name, p.num, t.pokemon_id
+            """,
+            (season,)
         )
 
         rows = cursor.fetchall()
@@ -238,7 +244,7 @@ def retreive_team_info():
 
             drafted_teams[team_name].append({
                 "discord_id": row["discord_id"],
-                "dex_number": row["dex_number"],
+                "pokemon_id": row["pokemon_id"],
                 "pokemon_Name": row["pokemon_Name"]
             })
 
@@ -249,10 +255,10 @@ def retreive_team_info():
         connection.close()
 
 @router.get("/draft/teams")
-def get_drafted_teams():
+def get_drafted_teams(season: str):
 
     try:
-        teams = retreive_team_info()
+        teams = retreive_team_info(season)
 
         return {
             "success": True,

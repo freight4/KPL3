@@ -1,4 +1,17 @@
-import TC from "../outputs/typechart.json";
+import TC from "../../../scripts/data/typechart.json";
+
+// One external draft board's opinion of a Pokemon (see scripts/external_draft_boards)
+export type ExternalTierCost = {
+  source: string;
+  value: number | null; // null when the board gives no points (disabled, or banned without a bannedValue)
+  status: "allowed" | "banned" | "disabled";
+};
+
+// Stable key for a Pokemon: dex number, plus forme when there is one (e.g. "6", "6_Mega-X").
+// Also the sprite file name and the DB key.
+export function pokemonId(num: number, forme?: string | null): string {
+  return forme && forme.trim() !== "" ? `${num}_${forme}` : `${num}`;
+}
 
 
 function multiplyIntersect(a: Record<string, number> = {}, b: Record<string, number> = {}) {
@@ -37,16 +50,22 @@ const TIER_POINTS: Record<string, number> = {
 
 
 export class Pokemon {
+  id: string;
   name: string;
   num: number;
   tier: string;
   forme: string;
+  isMega: boolean;
   types: string[];
   abilities: string[];
   learnset: string[];
   baseStats: Record<string, number>;
   isTeraCaptain: boolean;
   abilityDefenses: Record<string, number>;
+  formatName: string;
+  draftSeason: string;
+  tierCostCustom: number | null;
+  tierCostExternalList: ExternalTierCost[];
 
 
   constructor(species: any) {
@@ -81,6 +100,16 @@ export class Pokemon {
 
     this.isTeraCaptain = false;
     this.abilityDefenses = {};
+    // Always derived from num + forme (a Showdown species' own `id` is a different thing, e.g. "charizardmegax")
+    this.id = pokemonId(this.num, this.forme);
+    // Showdown sets isMega on every Mega forme (Mega, Mega-X/Y/Z, F-Mega, ...). Fall back to the forme name for data without it.
+    this.isMega = species.isMega ?? /Mega/.test(String(species.forme ?? ""));
+    this.formatName = species.formatName ?? "";
+    this.draftSeason = species.draftSeason ?? "";
+    this.tierCostCustom = species.tierCostCustom ?? null;
+    this.tierCostExternalList = Array.isArray(species.tierCostExternalList)
+      ? species.tierCostExternalList.map((e: ExternalTierCost) => ({ ...e }))
+      : [];
   }
 
 
@@ -110,12 +139,10 @@ export class Pokemon {
     return bst - Math.min(atk, spa);
   }
 
-get spritePath(): string {
-  if (!this.forme || this.forme.trim() === "") {
-    return `/sprite_folder/sprites/${this.num}.png`;
+  // Sprites are copied into public/sprite_folder/sprites by scripts/sprite_folder/publish-sprites.ts (public/ is served at the site root)
+  get spritePath(): string {
+    return `/sprite_folder/sprites/${this.id}.png`;
   }
-  return `/sprite_folder/sprites/${this.num}_${this.forme}.png`;
-}
 
   // get defensiveTypes() {
   //     if (Object.keys(this.types).length == 1) 
@@ -164,7 +191,18 @@ get spritePath(): string {
         }
       }
 
-      return json;
+      // Fixed key order: one-value fields first, then the JSON-valued ones. Matches the column order of the
+      // Pokemon table (scripts/db/schema.sql). Any key not listed here goes last.
+      const order = [
+        "draftSeason", "id", "name", "num", "forme", "isMega", "tier", "formatName",
+        "tierCostCustom", "tierCost", "teraCost", "cost", "baseStatTotal", "effectiveBaseStatTotal",
+        "isTeraCaptain", "spritePath",
+        "types", "abilities", "abilityDefenses", "baseStats", "defensiveTypes", "learnset", "tierCostExternalList",
+      ];
+      const ordered: any = {};
+      for (const key of order) if (key in json) ordered[key] = json[key];
+      for (const key of Object.keys(json)) if (!(key in ordered)) ordered[key] = json[key];
+      return ordered;
   }
 
   toggleTera () {

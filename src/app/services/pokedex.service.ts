@@ -3,12 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Pokemon } from '../classes/Pokemon';
 import { Pokedex } from '../classes/Pokedex';
+import { DRAFT_SEASON } from './draft-season';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PokedexService {
-  private dataUrl = 'app/outputs/S3/pokemon-data.json';
+  // Served from the Pokemon table by src/app/Pokemon_API/pokemon_api.py
+  private dataUrl = `http://localhost:8000/pokemon?season=${DRAFT_SEASON}`;
 
   constructor(private http: HttpClient) {}
 

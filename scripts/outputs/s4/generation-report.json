@@ -1,0 +1,1729 @@
+{
+  "generatedAt": "2026-12-07T02:39:56.165Z",
+  "season": "s4",
+  "formatName": "champions",
+  "showdown": {
+    "dexMod": "champions",
+    "installedCommit": "362d3972f02ecc7a1cf69de7d4415e37754202df"
+  },
+  "raw": {
+    "species": 424,
+    "speciesInDex": 1518,
+    "requireInGame": true
+  },
+  "filters": [
+    {
+      "name": "tier",
+      "removedCount": 25,
+      "remaining": 399,
+      "removed": [
+        "Blastoise-Mega",
+        "Raichu-Mega-Y",
+        "Alakazam-Mega",
+        "Gengar-Mega",
+        "Starmie-Mega",
+        "Blaziken-Mega",
+        "Salamence-Mega",
+        "Lucario-Mega",
+        "Lucario-Mega-Z",
+        "Meloetta-Pirouette",
+        "Minior-Meteor",
+        "Cramorant-Gulping",
+        "Cramorant-Gorging",
+        "Eiscue-Noice",
+        "Sneasler",
+        "Palafin",
+        "Palafin-Hero",
+        "Baxcalibur",
+        "Baxcalibur-Mega",
+        "Gholdengo",
+        "Ogerpon-Teal-Tera",
+        "Ogerpon-Wellspring-Tera",
+        "Ogerpon-Hearthflame-Tera",
+        "Ogerpon-Cornerstone-Tera",
+        "Terapagos-Terastal"
+      ]
+    },
+    {
+      "name": "banned",
+      "removedCount": 0,
+      "remaining": 399,
+      "removed": []
+    },
+    {
+      "name": "redundant forme",
+      "removedCount": 47,
+      "remaining": 352,
+      "removed": [
+        "Castform-Sunny",
+        "Castform-Rainy",
+        "Castform-Snowy",
+        "Greninja-Bond",
+        "Vivillon-Icy Snow",
+        "Vivillon-Polar",
+        "Vivillon-Tundra",
+        "Vivillon-Continental",
+        "Vivillon-Garden",
+        "Vivillon-Elegant",
+        "Vivillon-Modern",
+        "Vivillon-Marine",
+        "Vivillon-Archipelago",
+        "Vivillon-High Plains",
+        "Vivillon-Sandstorm",
+        "Vivillon-River",
+        "Vivillon-Monsoon",
+        "Vivillon-Savanna",
+        "Vivillon-Sun",
+        "Vivillon-Ocean",
+        "Vivillon-Jungle",
+        "Vivillon-Fancy",
+        "Vivillon-Pokeball",
+        "Aegislash-Blade",
+        "Gourgeist-Small",
+        "Gourgeist-Large",
+        "Gourgeist-Super",
+        "Mimikyu-Busted",
+        "Toxtricity-Low-Key",
+        "Polteageist-Antique",
+        "Alcremie-Ruby-Cream",
+        "Alcremie-Matcha-Cream",
+        "Alcremie-Mint-Cream",
+        "Alcremie-Lemon-Cream",
+        "Alcremie-Ruby-Swirl",
+        "Alcremie-Caramel-Swirl",
+        "Alcremie-Rainbow-Swirl",
+        "Morpeko-Hangry",
+        "Maushold-Four",
+        "Squawkabilly-Blue",
+        "Squawkabilly-Yellow",
+        "Squawkabilly-White",
+        "Tatsugiri-Droopy",
+        "Tatsugiri-Stretchy",
+        "Tatsugiri-Droopy-Mega",
+        "Tatsugiri-Stretchy-Mega",
+        "Sinistcha-Masterpiece"
+      ]
+    }
+  ],
+  "manualAdditions": [],
+  "pool": {
+    "count": 352,
+    "byTier": {
+      "RU": 210,
+      "UU": 65,
+      "UUBL": 12,
+      "NFE": 1,
+      "OU": 59,
+      "(OU)": 5
+    }
+  },
+  "learnsets": {
+    "source": "showdown",
+    "failed": []
+  },
+  "externalBoards": {
+    "sources": [
+      {
+        "file": "external_draft_boards/normalized/brbdl-s4.json",
+        "bannedValue": 22,
+        "source": "brbdl-s4",
+        "maxPoints": 21
+      },
+      {
+        "file": "external_draft_boards/normalized/website-s4.json",
+        "bannedValue": 22,
+        "source": "website-s4",
+        "maxPoints": 21
+      }
+    ],
+    "aliases": {
+      "Meowstic-F-Mega": "Meowstic-M-Mega"
+    },
+    "matched": 352,
+    "inherited": [
+      {
+        "name": "Raichu-Alola",
+        "source": "brbdl-s4",
+        "via": "base species",
+        "usedEntry": "Raichu"
+      },
+      {
+        "name": "Stunfisk-Galar",
+        "source": "brbdl-s4",
+        "via": "base species",
+        "usedEntry": "Stunfisk"
+      },
+      {
+        "name": "Meowstic-F-Mega",
+        "source": "brbdl-s4",
+        "via": "alias",
+        "usedEntry": "Meowstic-M-Mega"
+      },
+      {
+        "name": "Meowstic-F-Mega",
+        "source": "website-s4",
+        "via": "alias",
+        "usedEntry": "Meowstic-M-Mega"
+      }
+    ],
+    "onNoBoard": []
+  },
+  "scoring": {
+    "scored": 352,
+    "unscored": 0,
+    "byTier": {
+      "RU": {
+        "count": 210,
+        "range": [
+          2,
+          10
+        ],
+        "min": 2,
+        "max": 10
+      },
+      "UU": {
+        "count": 65,
+        "range": [
+          11,
+          14
+        ],
+        "min": 11,
+        "max": 14
+      },
+      "UUBL": {
+        "count": 12,
+        "range": [
+          15,
+          16
+        ],
+        "min": 15,
+        "max": 16
+      },
+      "NFE": {
+        "count": 1,
+        "range": [
+          2,
+          2
+        ],
+        "min": 2,
+        "max": 2
+      },
+      "OU": {
+        "count": 59,
+        "range": [
+          17,
+          20
+        ],
+        "min": 17,
+        "max": 20
+      },
+      "(OU)": {
+        "count": 5,
+        "range": [
+          15,
+          16
+        ],
+        "min": 15,
+        "max": 16
+      }
+    },
+    "tierHasNoRange": [],
+    "noBoardValue": [],
+    "bannedOrDisabled": [
+      {
+        "name": "Absol-Mega-Z",
+        "sources": [
+          "website-s4:banned"
+        ]
+      },
+      {
+        "name": "Metagross-Mega",
+        "sources": [
+          "brbdl-s4:banned",
+          "website-s4:banned"
+        ]
+      },
+      {
+        "name": "Latias-Mega",
+        "sources": [
+          "website-s4:banned"
+        ]
+      },
+      {
+        "name": "Garchomp-Mega-Z",
+        "sources": [
+          "website-s4:banned"
+        ]
+      },
+      {
+        "name": "Heatran-Mega",
+        "sources": [
+          "website-s4:banned"
+        ]
+      },
+      {
+        "name": "Gourgeist",
+        "sources": [
+          "website-s4:disabled"
+        ]
+      },
+      {
+        "name": "Golisopod-Mega",
+        "sources": [
+          "website-s4:disabled"
+        ]
+      },
+      {
+        "name": "Tatsugiri-Curly-Mega",
+        "sources": [
+          "website-s4:banned"
+        ]
+      }
+    ]
+  },
+  "costBreakdown": {
+    "OU": {
+      "count": 59,
+      "range": [
+        17,
+        20
+      ],
+      "byScore": [
+        {
+          "score": 0.048,
+          "count": 2,
+          "percentile": 0,
+          "tierCostCustom": 17,
+          "boardValues": {
+            "brbdl-s4=1, website-s4=1": 2
+          }
+        },
+        {
+          "score": 0.071,
+          "count": 1,
+          "percentile": 0.037,
+          "tierCostCustom": 17,
+          "boardValues": {
+            "brbdl-s4=1, website-s4=2": 1
+          }
+        },
+        {
+          "score": 0.095,
+          "count": 4,
+          "percentile": 0.074,
+          "tierCostCustom": 17,
+          "boardValues": {
+            "brbdl-s4=2, website-s4=2": 1,
+            "website-s4=2": 3
+          }
+        },
+        {
+          "score": 0.143,
+          "count": 3,
+          "percentile": 0.111,
+          "tierCostCustom": 17,
+          "boardValues": {
+            "brbdl-s4=3, website-s4=3": 3
+          }
+        },
+        {
+          "score": 0.167,
+          "count": 1,
+          "percentile": 0.148,
+          "tierCostCustom": 17,
+          "boardValues": {
+            "brbdl-s4=4, website-s4=3": 1
+          }
+        },
+        {
+          "score": 0.19,
+          "count": 3,
+          "percentile": 0.185,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "website-s4=4": 3
+          }
+        },
+        {
+          "score": 0.238,
+          "count": 1,
+          "percentile": 0.222,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "brbdl-s4=8, website-s4=2": 1
+          }
+        },
+        {
+          "score": 0.262,
+          "count": 1,
+          "percentile": 0.259,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "brbdl-s4=8, website-s4=3": 1
+          }
+        },
+        {
+          "score": 0.286,
+          "count": 1,
+          "percentile": 0.296,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "website-s4=6": 1
+          }
+        },
+        {
+          "score": 0.31,
+          "count": 1,
+          "percentile": 0.333,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "brbdl-s4=6, website-s4=7": 1
+          }
+        },
+        {
+          "score": 0.333,
+          "count": 3,
+          "percentile": 0.37,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "website-s4=7": 3
+          }
+        },
+        {
+          "score": 0.452,
+          "count": 2,
+          "percentile": 0.407,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "brbdl-s4=10, website-s4=9": 2
+          }
+        },
+        {
+          "score": 0.476,
+          "count": 4,
+          "percentile": 0.444,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "website-s4=10": 4
+          }
+        },
+        {
+          "score": 0.524,
+          "count": 1,
+          "percentile": 0.481,
+          "tierCostCustom": 18,
+          "boardValues": {
+            "brbdl-s4=11, website-s4=11": 1
+          }
+        },
+        {
+          "score": 0.571,
+          "count": 3,
+          "percentile": 0.519,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=12, website-s4=12": 1,
+            "website-s4=12": 2
+          }
+        },
+        {
+          "score": 0.619,
+          "count": 8,
+          "percentile": 0.556,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=13, website-s4=13": 5,
+            "website-s4=13": 3
+          }
+        },
+        {
+          "score": 0.643,
+          "count": 1,
+          "percentile": 0.593,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=13": 1
+          }
+        },
+        {
+          "score": 0.667,
+          "count": 1,
+          "percentile": 0.63,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.69,
+          "count": 1,
+          "percentile": 0.667,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=15": 1
+          }
+        },
+        {
+          "score": 0.714,
+          "count": 7,
+          "percentile": 0.704,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=15, website-s4=15": 4,
+            "website-s4=15": 2,
+            "brbdl-s4=15, website-s4=disabled": 1
+          }
+        },
+        {
+          "score": 0.738,
+          "count": 1,
+          "percentile": 0.741,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=15, website-s4=16": 1
+          }
+        },
+        {
+          "score": 0.833,
+          "count": 1,
+          "percentile": 0.778,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=17, website-s4=18": 1
+          }
+        },
+        {
+          "score": 0.881,
+          "count": 1,
+          "percentile": 0.815,
+          "tierCostCustom": 19,
+          "boardValues": {
+            "brbdl-s4=18, website-s4=19": 1
+          }
+        },
+        {
+          "score": 0.905,
+          "count": 2,
+          "percentile": 0.852,
+          "tierCostCustom": 20,
+          "boardValues": {
+            "website-s4=19": 1,
+            "brbdl-s4=16, website-s4=22": 1
+          }
+        },
+        {
+          "score": 0.952,
+          "count": 1,
+          "percentile": 0.889,
+          "tierCostCustom": 20,
+          "boardValues": {
+            "brbdl-s4=18, website-s4=22": 1
+          }
+        },
+        {
+          "score": 1,
+          "count": 1,
+          "percentile": 0.926,
+          "tierCostCustom": 20,
+          "boardValues": {
+            "website-s4=21": 1
+          }
+        },
+        {
+          "score": 1.024,
+          "count": 2,
+          "percentile": 0.963,
+          "tierCostCustom": 20,
+          "boardValues": {
+            "brbdl-s4=21, website-s4=22": 2
+          }
+        },
+        {
+          "score": 1.048,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 20,
+          "boardValues": {
+            "website-s4=22": 1
+          }
+        }
+      ],
+      "byCost": {
+        "17": 11,
+        "18": 17,
+        "19": 24,
+        "20": 7
+      },
+      "noCost": {}
+    },
+    "(OU)": {
+      "count": 5,
+      "range": [
+        15,
+        16
+      ],
+      "byScore": [
+        {
+          "score": 0.595,
+          "count": 1,
+          "percentile": 0,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "brbdl-s4=13, website-s4=12": 1
+          }
+        },
+        {
+          "score": 0.619,
+          "count": 1,
+          "percentile": 0.25,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=12": 1
+          }
+        },
+        {
+          "score": 0.714,
+          "count": 2,
+          "percentile": 0.75,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=15, website-s4=15": 1,
+            "brbdl-s4=16, website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.738,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=16, website-s4=15": 1
+          }
+        }
+      ],
+      "byCost": {
+        "15": 2,
+        "16": 3
+      },
+      "noCost": {}
+    },
+    "UUBL": {
+      "count": 12,
+      "range": [
+        15,
+        16
+      ],
+      "byScore": [
+        {
+          "score": 0.19,
+          "count": 1,
+          "percentile": 0,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "website-s4=4": 1
+          }
+        },
+        {
+          "score": 0.286,
+          "count": 1,
+          "percentile": 0.111,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "website-s4=6": 1
+          }
+        },
+        {
+          "score": 0.548,
+          "count": 1,
+          "percentile": 0.222,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=9": 1
+          }
+        },
+        {
+          "score": 0.619,
+          "count": 1,
+          "percentile": 0.333,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "brbdl-s4=13, website-s4=13": 1
+          }
+        },
+        {
+          "score": 0.667,
+          "count": 1,
+          "percentile": 0.444,
+          "tierCostCustom": 15,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.69,
+          "count": 1,
+          "percentile": 0.556,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=15": 1
+          }
+        },
+        {
+          "score": 0.738,
+          "count": 2,
+          "percentile": 0.667,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=16, website-s4=15": 1,
+            "brbdl-s4=17, website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.786,
+          "count": 1,
+          "percentile": 0.778,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=17, website-s4=16": 1
+          }
+        },
+        {
+          "score": 0.833,
+          "count": 2,
+          "percentile": 0.889,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=19, website-s4=16": 1,
+            "brbdl-s4=17, website-s4=18": 1
+          }
+        },
+        {
+          "score": 1.048,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 16,
+          "boardValues": {
+            "brbdl-s4=22, website-s4=22": 1
+          }
+        }
+      ],
+      "byCost": {
+        "15": 5,
+        "16": 7
+      },
+      "noCost": {}
+    },
+    "UU": {
+      "count": 65,
+      "range": [
+        11,
+        14
+      ],
+      "byScore": [
+        {
+          "score": 0.048,
+          "count": 5,
+          "percentile": 0,
+          "tierCostCustom": 11,
+          "boardValues": {
+            "brbdl-s4=1, website-s4=1": 5
+          }
+        },
+        {
+          "score": 0.071,
+          "count": 4,
+          "percentile": 0.037,
+          "tierCostCustom": 11,
+          "boardValues": {
+            "brbdl-s4=2, website-s4=1": 4
+          }
+        },
+        {
+          "score": 0.095,
+          "count": 3,
+          "percentile": 0.074,
+          "tierCostCustom": 11,
+          "boardValues": {
+            "brbdl-s4=2, website-s4=2": 2,
+            "brbdl-s4=3, website-s4=1": 1
+          }
+        },
+        {
+          "score": 0.119,
+          "count": 1,
+          "percentile": 0.111,
+          "tierCostCustom": 11,
+          "boardValues": {
+            "brbdl-s4=2, website-s4=3": 1
+          }
+        },
+        {
+          "score": 0.143,
+          "count": 2,
+          "percentile": 0.148,
+          "tierCostCustom": 11,
+          "boardValues": {
+            "brbdl-s4=3, website-s4=3": 1,
+            "website-s4=3": 1
+          }
+        },
+        {
+          "score": 0.19,
+          "count": 5,
+          "percentile": 0.185,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "website-s4=4": 4,
+            "brbdl-s4=6, website-s4=2": 1
+          }
+        },
+        {
+          "score": 0.214,
+          "count": 1,
+          "percentile": 0.222,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=5, website-s4=4": 1
+          }
+        },
+        {
+          "score": 0.238,
+          "count": 3,
+          "percentile": 0.259,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=7, website-s4=3": 1,
+            "brbdl-s4=5, website-s4=5": 1,
+            "website-s4=5": 1
+          }
+        },
+        {
+          "score": 0.286,
+          "count": 3,
+          "percentile": 0.296,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=7, website-s4=5": 1,
+            "website-s4=6": 2
+          }
+        },
+        {
+          "score": 0.31,
+          "count": 1,
+          "percentile": 0.333,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=7, website-s4=6": 1
+          }
+        },
+        {
+          "score": 0.333,
+          "count": 3,
+          "percentile": 0.37,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=8, website-s4=6": 1,
+            "website-s4=7": 1,
+            "brbdl-s4=7, website-s4=7": 1
+          }
+        },
+        {
+          "score": 0.357,
+          "count": 1,
+          "percentile": 0.407,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=8, website-s4=7": 1
+          }
+        },
+        {
+          "score": 0.381,
+          "count": 3,
+          "percentile": 0.444,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=9, website-s4=7": 1,
+            "website-s4=8": 2
+          }
+        },
+        {
+          "score": 0.405,
+          "count": 1,
+          "percentile": 0.481,
+          "tierCostCustom": 12,
+          "boardValues": {
+            "brbdl-s4=9, website-s4=8": 1
+          }
+        },
+        {
+          "score": 0.429,
+          "count": 3,
+          "percentile": 0.519,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=9, website-s4=9": 1,
+            "brbdl-s4=10, website-s4=8": 1,
+            "website-s4=9": 1
+          }
+        },
+        {
+          "score": 0.452,
+          "count": 2,
+          "percentile": 0.556,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=10, website-s4=9": 2
+          }
+        },
+        {
+          "score": 0.476,
+          "count": 5,
+          "percentile": 0.593,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "website-s4=10": 4,
+            "brbdl-s4=10, website-s4=10": 1
+          }
+        },
+        {
+          "score": 0.5,
+          "count": 3,
+          "percentile": 0.63,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=11, website-s4=10": 3
+          }
+        },
+        {
+          "score": 0.524,
+          "count": 1,
+          "percentile": 0.667,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=11, website-s4=11": 1
+          }
+        },
+        {
+          "score": 0.548,
+          "count": 3,
+          "percentile": 0.704,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=12, website-s4=11": 2,
+            "brbdl-s4=11, website-s4=12": 1
+          }
+        },
+        {
+          "score": 0.571,
+          "count": 1,
+          "percentile": 0.741,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=10": 1
+          }
+        },
+        {
+          "score": 0.595,
+          "count": 1,
+          "percentile": 0.778,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=13, website-s4=12": 1
+          }
+        },
+        {
+          "score": 0.667,
+          "count": 3,
+          "percentile": 0.815,
+          "tierCostCustom": 13,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=14": 2,
+            "website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.714,
+          "count": 1,
+          "percentile": 0.852,
+          "tierCostCustom": 14,
+          "boardValues": {
+            "website-s4=15": 1
+          }
+        },
+        {
+          "score": 0.786,
+          "count": 1,
+          "percentile": 0.889,
+          "tierCostCustom": 14,
+          "boardValues": {
+            "brbdl-s4=19, website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.81,
+          "count": 2,
+          "percentile": 0.926,
+          "tierCostCustom": 14,
+          "boardValues": {
+            "brbdl-s4=17, website-s4=17": 2
+          }
+        },
+        {
+          "score": 0.881,
+          "count": 2,
+          "percentile": 0.963,
+          "tierCostCustom": 14,
+          "boardValues": {
+            "brbdl-s4=19, website-s4=18": 1,
+            "brbdl-s4=18, website-s4=19": 1
+          }
+        },
+        {
+          "score": 0.952,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 14,
+          "boardValues": {
+            "brbdl-s4=20, website-s4=20": 1
+          }
+        }
+      ],
+      "byCost": {
+        "11": 15,
+        "12": 21,
+        "13": 22,
+        "14": 7
+      },
+      "noCost": {}
+    },
+    "RU": {
+      "count": 210,
+      "range": [
+        2,
+        10
+      ],
+      "byScore": [
+        {
+          "score": 0.048,
+          "count": 35,
+          "percentile": 0,
+          "tierCostCustom": 2,
+          "boardValues": {
+            "brbdl-s4=1, website-s4=1": 24,
+            "website-s4=1": 11
+          }
+        },
+        {
+          "score": 0.071,
+          "count": 11,
+          "percentile": 0.125,
+          "tierCostCustom": 3,
+          "boardValues": {
+            "brbdl-s4=1, website-s4=2": 10,
+            "brbdl-s4=2, website-s4=1": 1
+          }
+        },
+        {
+          "score": 0.095,
+          "count": 18,
+          "percentile": 0.125,
+          "tierCostCustom": 3,
+          "boardValues": {
+            "brbdl-s4=2, website-s4=2": 7,
+            "website-s4=2": 8,
+            "brbdl-s4=3, website-s4=1": 3
+          }
+        },
+        {
+          "score": 0.119,
+          "count": 7,
+          "percentile": 0.25,
+          "tierCostCustom": 4,
+          "boardValues": {
+            "brbdl-s4=3, website-s4=2": 1,
+            "brbdl-s4=4, website-s4=1": 3,
+            "brbdl-s4=2, website-s4=3": 3
+          }
+        },
+        {
+          "score": 0.143,
+          "count": 14,
+          "percentile": 0.25,
+          "tierCostCustom": 4,
+          "boardValues": {
+            "brbdl-s4=3, website-s4=3": 6,
+            "website-s4=3": 6,
+            "brbdl-s4=4, website-s4=2": 1,
+            "brbdl-s4=5, website-s4=1": 1
+          }
+        },
+        {
+          "score": 0.167,
+          "count": 5,
+          "percentile": 0.25,
+          "tierCostCustom": 4,
+          "boardValues": {
+            "brbdl-s4=3, website-s4=4": 1,
+            "brbdl-s4=4, website-s4=3": 4
+          }
+        },
+        {
+          "score": 0.19,
+          "count": 13,
+          "percentile": 0.375,
+          "tierCostCustom": 5,
+          "boardValues": {
+            "website-s4=4": 4,
+            "brbdl-s4=4, website-s4=4": 6,
+            "brbdl-s4=5, website-s4=3": 2,
+            "brbdl-s4=4, website-s4=disabled": 1
+          }
+        },
+        {
+          "score": 0.214,
+          "count": 5,
+          "percentile": 0.375,
+          "tierCostCustom": 5,
+          "boardValues": {
+            "brbdl-s4=5, website-s4=4": 3,
+            "brbdl-s4=4, website-s4=5": 2
+          }
+        },
+        {
+          "score": 0.238,
+          "count": 10,
+          "percentile": 0.375,
+          "tierCostCustom": 5,
+          "boardValues": {
+            "website-s4=5": 5,
+            "brbdl-s4=8, website-s4=2": 1,
+            "brbdl-s4=5, website-s4=5": 3,
+            "brbdl-s4=6, website-s4=4": 1
+          }
+        },
+        {
+          "score": 0.262,
+          "count": 7,
+          "percentile": 0.375,
+          "tierCostCustom": 5,
+          "boardValues": {
+            "brbdl-s4=6, website-s4=5": 3,
+            "brbdl-s4=7, website-s4=4": 1,
+            "brbdl-s4=5, website-s4=6": 2,
+            "brbdl-s4=9, website-s4=2": 1
+          }
+        },
+        {
+          "score": 0.286,
+          "count": 9,
+          "percentile": 0.5,
+          "tierCostCustom": 6,
+          "boardValues": {
+            "brbdl-s4=7, website-s4=5": 6,
+            "website-s4=6": 2,
+            "brbdl-s4=6, website-s4=6": 1
+          }
+        },
+        {
+          "score": 0.31,
+          "count": 8,
+          "percentile": 0.5,
+          "tierCostCustom": 6,
+          "boardValues": {
+            "brbdl-s4=7, website-s4=6": 6,
+            "brbdl-s4=9, website-s4=4": 1,
+            "brbdl-s4=8, website-s4=5": 1
+          }
+        },
+        {
+          "score": 0.333,
+          "count": 9,
+          "percentile": 0.5,
+          "tierCostCustom": 6,
+          "boardValues": {
+            "website-s4=7": 5,
+            "brbdl-s4=10, website-s4=4": 1,
+            "brbdl-s4=7, website-s4=7": 2,
+            "brbdl-s4=9, website-s4=5": 1
+          }
+        },
+        {
+          "score": 0.357,
+          "count": 4,
+          "percentile": 0.5,
+          "tierCostCustom": 6,
+          "boardValues": {
+            "brbdl-s4=9, website-s4=6": 2,
+            "brbdl-s4=11, website-s4=4": 1,
+            "brbdl-s4=8, website-s4=7": 1
+          }
+        },
+        {
+          "score": 0.381,
+          "count": 9,
+          "percentile": 0.625,
+          "tierCostCustom": 7,
+          "boardValues": {
+            "website-s4=8": 4,
+            "brbdl-s4=8, website-s4=8": 2,
+            "brbdl-s4=9, website-s4=7": 2,
+            "brbdl-s4=12, website-s4=4": 1
+          }
+        },
+        {
+          "score": 0.405,
+          "count": 3,
+          "percentile": 0.625,
+          "tierCostCustom": 7,
+          "boardValues": {
+            "brbdl-s4=10, website-s4=7": 1,
+            "brbdl-s4=9, website-s4=8": 2
+          }
+        },
+        {
+          "score": 0.429,
+          "count": 10,
+          "percentile": 0.75,
+          "tierCostCustom": 8,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=4": 1,
+            "website-s4=9": 5,
+            "brbdl-s4=10, website-s4=8": 4
+          }
+        },
+        {
+          "score": 0.452,
+          "count": 6,
+          "percentile": 0.75,
+          "tierCostCustom": 8,
+          "boardValues": {
+            "brbdl-s4=10, website-s4=9": 2,
+            "brbdl-s4=9, website-s4=10": 2,
+            "brbdl-s4=11, website-s4=8": 1,
+            "brbdl-s4=15, website-s4=4": 1
+          }
+        },
+        {
+          "score": 0.476,
+          "count": 6,
+          "percentile": 0.75,
+          "tierCostCustom": 8,
+          "boardValues": {
+            "brbdl-s4=10, website-s4=10": 1,
+            "brbdl-s4=12, website-s4=8": 2,
+            "brbdl-s4=13, website-s4=7": 1,
+            "brbdl-s4=14, website-s4=6": 1,
+            "brbdl-s4=11, website-s4=9": 1
+          }
+        },
+        {
+          "score": 0.5,
+          "count": 6,
+          "percentile": 0.875,
+          "tierCostCustom": 9,
+          "boardValues": {
+            "brbdl-s4=11, website-s4=10": 4,
+            "brbdl-s4=15, website-s4=6": 2
+          }
+        },
+        {
+          "score": 0.524,
+          "count": 5,
+          "percentile": 0.875,
+          "tierCostCustom": 9,
+          "boardValues": {
+            "brbdl-s4=12, website-s4=10": 1,
+            "brbdl-s4=11, website-s4=11": 1,
+            "brbdl-s4=14, website-s4=8": 3
+          }
+        },
+        {
+          "score": 0.548,
+          "count": 1,
+          "percentile": 0.875,
+          "tierCostCustom": 9,
+          "boardValues": {
+            "brbdl-s4=12, website-s4=11": 1
+          }
+        },
+        {
+          "score": 0.571,
+          "count": 4,
+          "percentile": 1,
+          "tierCostCustom": 10,
+          "boardValues": {
+            "brbdl-s4=10, website-s4=14": 1,
+            "brbdl-s4=13, website-s4=11": 1,
+            "brbdl-s4=12, website-s4=12": 2
+          }
+        },
+        {
+          "score": 0.595,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 10,
+          "boardValues": {
+            "brbdl-s4=19, website-s4=6": 1
+          }
+        },
+        {
+          "score": 0.619,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 10,
+          "boardValues": {
+            "brbdl-s4=12, website-s4=14": 1
+          }
+        },
+        {
+          "score": 0.69,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 10,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=15": 1
+          }
+        },
+        {
+          "score": 0.714,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 10,
+          "boardValues": {
+            "brbdl-s4=14, website-s4=16": 1
+          }
+        },
+        {
+          "score": 0.929,
+          "count": 1,
+          "percentile": 1,
+          "tierCostCustom": 10,
+          "boardValues": {
+            "brbdl-s4=20, website-s4=19": 1
+          }
+        }
+      ],
+      "byCost": {
+        "2": 35,
+        "3": 29,
+        "4": 26,
+        "5": 35,
+        "6": 29,
+        "7": 13,
+        "8": 22,
+        "9": 12,
+        "10": 9
+      },
+      "noCost": {}
+    },
+    "NFE": {
+      "count": 1,
+      "range": [
+        2,
+        2
+      ],
+      "byScore": [
+        {
+          "score": 0.071,
+          "count": 1,
+          "percentile": 0.5,
+          "tierCostCustom": 2,
+          "boardValues": {
+            "brbdl-s4=2, website-s4=1": 1
+          }
+        }
+      ],
+      "byCost": {
+        "2": 1
+      },
+      "noCost": {}
+    }
+  },
+  "costTotals": {
+    "2": 36,
+    "3": 29,
+    "4": 26,
+    "5": 35,
+    "6": 29,
+    "7": 13,
+    "8": 22,
+    "9": 12,
+    "10": 9,
+    "11": 15,
+    "12": 21,
+    "13": 22,
+    "14": 7,
+    "15": 7,
+    "16": 10,
+    "17": 11,
+    "18": 17,
+    "19": 24,
+    "20": 7
+  },
+  "sprites": {
+    "folder": "C:\\Users\\Kyle\\Documents\\GitHub\\KPL3-feature\\public\\sprite_folder\\sprites",
+    "total": 352,
+    "available": 352,
+    "missing": 0,
+    "availableIds": [
+      "3",
+      "3_Mega",
+      "6",
+      "6_Mega-X",
+      "6_Mega-Y",
+      "9",
+      "15",
+      "15_Mega",
+      "18",
+      "18_Mega",
+      "24",
+      "25",
+      "26",
+      "26_Alola",
+      "26_Mega-X",
+      "36",
+      "36_Mega",
+      "38",
+      "38_Alola",
+      "40",
+      "45",
+      "53",
+      "53_Alola",
+      "59",
+      "59_Hisui",
+      "65",
+      "68",
+      "71",
+      "71_Mega",
+      "80",
+      "80_Mega",
+      "80_Galar",
+      "83",
+      "94",
+      "115",
+      "115_Mega",
+      "121",
+      "122",
+      "127",
+      "127_Mega",
+      "128",
+      "128_Paldea-Combat",
+      "128_Paldea-Blaze",
+      "128_Paldea-Aqua",
+      "130",
+      "130_Mega",
+      "132",
+      "134",
+      "135",
+      "136",
+      "142",
+      "142_Mega",
+      "143",
+      "149",
+      "149_Mega",
+      "154",
+      "154_Mega",
+      "157",
+      "157_Hisui",
+      "160",
+      "160_Mega",
+      "168",
+      "181",
+      "181_Mega",
+      "184",
+      "186",
+      "196",
+      "197",
+      "199",
+      "199_Galar",
+      "205",
+      "208",
+      "208_Mega",
+      "211",
+      "212",
+      "212_Mega",
+      "214",
+      "214_Mega",
+      "227",
+      "227_Mega",
+      "229",
+      "229_Mega",
+      "248",
+      "248_Mega",
+      "254",
+      "254_Mega",
+      "257",
+      "260",
+      "260_Mega",
+      "279",
+      "282",
+      "282_Mega",
+      "302",
+      "302_Mega",
+      "303",
+      "303_Mega",
+      "306",
+      "306_Mega",
+      "308",
+      "308_Mega",
+      "310",
+      "310_Mega",
+      "317",
+      "319",
+      "319_Mega",
+      "323",
+      "323_Mega",
+      "324",
+      "326",
+      "330",
+      "334",
+      "334_Mega",
+      "335",
+      "336",
+      "350",
+      "351",
+      "352",
+      "354",
+      "354_Mega",
+      "358",
+      "358_Mega",
+      "359",
+      "359_Mega",
+      "359_Mega-Z",
+      "362",
+      "362_Mega",
+      "373",
+      "376",
+      "376_Mega",
+      "377",
+      "378",
+      "379",
+      "380",
+      "380_Mega",
+      "381",
+      "381_Mega",
+      "389",
+      "392",
+      "395",
+      "398",
+      "398_Mega",
+      "405",
+      "407",
+      "409",
+      "411",
+      "428",
+      "428_Mega",
+      "442",
+      "445",
+      "445_Mega",
+      "445_Mega-Z",
+      "448",
+      "450",
+      "454",
+      "460",
+      "460_Mega",
+      "461",
+      "464",
+      "470",
+      "471",
+      "472",
+      "473",
+      "474",
+      "475",
+      "475_Mega",
+      "478",
+      "478_Mega",
+      "479",
+      "479_Heat",
+      "479_Wash",
+      "479_Frost",
+      "479_Fan",
+      "479_Mow",
+      "485",
+      "485_Mega",
+      "486",
+      "497",
+      "500",
+      "500_Mega",
+      "503",
+      "503_Hisui",
+      "505",
+      "510",
+      "512",
+      "514",
+      "516",
+      "518",
+      "530",
+      "530_Mega",
+      "531",
+      "531_Mega",
+      "534",
+      "545",
+      "545_Mega",
+      "547",
+      "553",
+      "560",
+      "560_Mega",
+      "563",
+      "569",
+      "571",
+      "571_Hisui",
+      "579",
+      "584",
+      "587",
+      "604",
+      "604_Mega",
+      "609",
+      "609_Mega",
+      "614",
+      "615",
+      "618",
+      "618_Galar",
+      "623",
+      "623_Mega",
+      "635",
+      "637",
+      "638",
+      "639",
+      "640",
+      "652",
+      "652_Mega",
+      "655",
+      "655_Mega",
+      "658",
+      "658_Mega",
+      "660",
+      "663",
+      "666",
+      "668",
+      "668_Mega",
+      "670_Eternal",
+      "670_Mega",
+      "671",
+      "673",
+      "675",
+      "676",
+      "678",
+      "678_F",
+      "678_M-Mega",
+      "678_F-Mega",
+      "681",
+      "683",
+      "685",
+      "687",
+      "687_Mega",
+      "689",
+      "689_Mega",
+      "691",
+      "691_Mega",
+      "693",
+      "695",
+      "697",
+      "699",
+      "700",
+      "701",
+      "701_Mega",
+      "702",
+      "706",
+      "706_Hisui",
+      "707",
+      "709",
+      "711",
+      "713",
+      "713_Hisui",
+      "715",
+      "724",
+      "724_Hisui",
+      "727",
+      "730",
+      "733",
+      "740",
+      "740_Mega",
+      "745",
+      "745_Midnight",
+      "745_Dusk",
+      "748",
+      "750",
+      "752",
+      "758",
+      "763",
+      "765",
+      "766",
+      "768",
+      "768_Mega",
+      "778",
+      "780",
+      "780_Mega",
+      "784",
+      "812",
+      "815",
+      "818",
+      "823",
+      "828",
+      "841",
+      "842",
+      "844",
+      "849",
+      "853",
+      "855",
+      "858",
+      "861",
+      "863",
+      "865",
+      "866",
+      "867",
+      "869",
+      "870",
+      "870_Mega",
+      "871",
+      "876",
+      "876_F",
+      "877",
+      "887",
+      "894",
+      "895",
+      "899",
+      "900",
+      "902",
+      "902_F",
+      "904",
+      "908",
+      "911",
+      "914",
+      "923",
+      "925",
+      "930",
+      "931",
+      "934",
+      "936",
+      "937",
+      "939",
+      "943",
+      "945",
+      "952",
+      "952_Mega",
+      "956",
+      "959",
+      "968",
+      "970",
+      "970_Mega",
+      "972",
+      "973",
+      "977",
+      "978",
+      "978_Curly-Mega",
+      "979",
+      "981",
+      "983",
+      "1013",
+      "1018",
+      "1019"
+    ],
+    "missingList": []
+  },
+  "filesWritten": [
+    "pokemon-raw.json",
+    "pokemon-data.json",
+    "generation-report.json"
+  ]
+}

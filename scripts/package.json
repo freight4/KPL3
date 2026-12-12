@@ -3,11 +3,16 @@
   "version": "1.0.0",
   "description": "Data generation scripts for KPL3",
   "scripts": {
-    "generate": "ts-node -r tsconfig-paths/register -P tsconfig.json generate-pokemon.ts"
+    "generate": "ts-node -r tsconfig-paths/register -P tsconfig.json generate-pokemon.ts",
+    "generate:s3": "ts-node -r tsconfig-paths/register -P tsconfig.json generate-pokemon.ts s3",
+    "generate:s4": "ts-node -r tsconfig-paths/register -P tsconfig.json generate-pokemon.ts s4",
+    "publish-sprites": "ts-node -P tsconfig.json sprite_folder/publish-sprites.ts",
+    "relabel-sprites": "ts-node -P tsconfig.json sprite_folder/relabel-sprites.ts",
+    "postinstall": "node node_modules/pokemon-showdown/build"
   },
   "dependencies": {
     "@types/node": "^20.0.0",
-    "pokemon-showdown": "^0.11.10"
+    "pokemon-showdown": "git+https://github.com/smogon/pokemon-showdown.git#362d3972f02ecc7a1cf69de7d4415e37754202df"
   },
   "devDependencies": {
     "ts-node": "^10.9.2",

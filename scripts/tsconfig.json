@@ -16,6 +16,10 @@
     "resolveJsonModule": true,
     "moduleResolution": "node"
   },
+  "ts-node": {
+    // Load types/*.d.ts (ts-node skips "include" files otherwise)
+    "files": true
+  },
   "include": ["**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,0 +1,4 @@
+{
+  "description": "Showdown species names to force into the s4 pool, for Pokemon that Showdown's champions data has not caught up on yet. Each name must exist in Showdown's dex. Added after all filters run.",
+  "additions": []
+}

@@ -7,8 +7,6 @@
 /bazel-out
 
 # Node
-/node_modules
-scripts/node_modules/
 npm-debug.log
 yarn-error.log
 
@@ -47,3 +45,10 @@ Thumbs.db
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Dependencies (any depth)
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]

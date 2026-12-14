@@ -226,6 +226,24 @@ git branch -d showdown_api_2                             # -D if squash-merged
 git push origin --delete showdown_api_2                  # optional
 ```
 
+## After a PR merges: keep this worktree, start a new branch, delete the old one
+The worktree stays; only the branch checked out in it changes. Git will not delete a branch
+that is checked out, so move the worktree to a new branch first.
+```powershell
+cd C:\Users\Kyle\Documents\GitHub\KPL3-feature
+git fetch origin --prune                       # --prune drops stale origin/<old-branch> references
+git switch -c <new-branch-name> origin/main_4  # new branch off the merged main_4; leaves the old branch
+git branch -d <old-branch>                     # -D if the PR was squash/rebase-merged
+git push origin --delete <old-branch>          # optional: or click "Delete branch" on the merged PR
+```
+- Branch from `origin/main_4`, not `main_4`: `main_4` is checked out in `KPL3-main`, and git
+  allows a branch in only one worktree at a time.
+- Do not switch before the PR merges, or the new branch starts without the PR's changes.
+- Uncommitted edits you want to keep: `git stash push -m "msg" -- <file>` before switching,
+  `git stash pop` after.
+- Files that were tracked on the old branch but are gitignored on `main_4` (e.g. `node_modules/`)
+  stay on disk after the switch. If a folder looks broken, rebuild it (see the table above).
+
 ## Gotchas
 - `fatal: 'X' is already checked out at ...` -> that branch is open in the other worktree.
 - Don't `git checkout` the other worktree's branch; make a new worktree or switch that folder first.

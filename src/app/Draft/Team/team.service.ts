@@ -5,6 +5,7 @@ import { Observable, Subject } from 'rxjs';
 import { Pokemon } from '../../classes/Pokemon';
 import { Team } from './team.model';
 import { DRAFT_SEASON } from '../../services/draft-season';
+import { environment } from '../../environments/environments';
 
 export interface DraftUpdate {
   action: 'pokemon_drafted' | 'pokemon_removed';
@@ -19,7 +20,8 @@ export interface DraftUpdate {
 })
 export class TeamService {
 
-  private apiUrl = 'http://localhost:8000';
+  //private apiUrl = 'http://localhost:8000';
+  private apiUrl = environment.apiUrl;
   private socket!: WebSocket;
 
   // Emits incoming draft updates to Angular components
@@ -85,11 +87,14 @@ connectToDraft(): void {
 
   console.log('Connecting to FastAPI WebSocket...');
 
-  this.socket = new WebSocket('ws://localhost:8000/ws/draft');
+  this.socket = new WebSocket(
+  `${this.apiUrl.replace(/^http/, 'ws')}/ws/draft`
+  );
 
   // Connection established
   this.socket.onopen = () => {
 
+  
     console.log('🟢 WebSocket successfully connected!');
     console.log('WebSocket URL:', this.socket.url);
     console.log('Ready State:', this.socket.readyState);

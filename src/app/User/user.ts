@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { environment } from '../environments/environments';
 @Injectable({
   providedIn: 'root'
 })
@@ -12,7 +12,8 @@ export class UserService {
   discordName = '';
   role = '';
 
-  private API_URL = 'http://localhost:8000';
+  //private API_URL = 'http://localhost:8000';
+  private API_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 

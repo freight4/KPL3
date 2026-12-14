@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../User/user';
-
+import { environment } from '../environments/environments';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -13,7 +13,8 @@ import { UserService } from '../User/user';
 })
 export class LoginComponent implements OnInit, OnDestroy {
 
-  private API_URL = 'http://localhost:8000';
+  //private API_URL = 'http://localhost:8000';
+  private API_URL = environment.apiUrl;
 
   // Team Registration Variables
   showTeamNameForm = false;

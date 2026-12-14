@@ -4,13 +4,15 @@ import { Observable, map } from 'rxjs';
 import { Pokemon } from '../classes/Pokemon';
 import { Pokedex } from '../classes/Pokedex';
 import { DRAFT_SEASON } from './draft-season';
+import { environment } from '../environments/environments';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PokedexService {
   // Served from the Pokemon table by src/app/Pokemon_API/pokemon_api.py
-  private dataUrl = `http://localhost:8000/pokemon?season=${DRAFT_SEASON}`;
+  private apiUrl = environment.apiUrl;
+  private dataUrl = `${this.apiUrl}/pokemon?season=${DRAFT_SEASON}`;
 
   constructor(private http: HttpClient) {}
 

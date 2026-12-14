@@ -45,10 +45,8 @@ Thumbs.db
 # Python bytecode
 __pycache__/
 *.pyc
+*.py[cod]
 
 # Dependencies (any depth)
 node_modules/
 
-# Python
-__pycache__/
-*.py[cod]

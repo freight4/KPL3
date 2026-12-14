@@ -10,6 +10,7 @@
 -- Then load data: python scripts/db/load_pokemon.py s4
 --
 -- MySQL commits DDL statements immediately, so this is not one transaction. It is safe to re-run.
+USE dbmaster;
 
 DROP TABLE IF EXISTS `Pokemon`;
 DROP TABLE IF EXISTS `Team`;

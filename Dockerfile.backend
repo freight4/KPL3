@@ -1,0 +1,22 @@
+
+FROM python:3.11-slim
+
+# Set project root
+WORKDIR /KPL3
+
+# Copy requirements and install dependencies
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application files
+COPY . .
+
+# Change working directory to API folder
+WORKDIR /KPL3/src/app
+
+# Expose FastAPI port
+EXPOSE 8000
+
+# Start FastAPI
+CMD ["python", "-m", "uvicorn", "main_api:app", "--host", "0.0.0.0", "--reload", "--port", "8000"]

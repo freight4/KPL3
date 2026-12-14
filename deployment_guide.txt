@@ -2,6 +2,7 @@
 ========================================
              Run Locally
 ========================================
+TEST
 Step 1: 
 Open 1 git bash terminal and one powershell terminal in vscode 
 

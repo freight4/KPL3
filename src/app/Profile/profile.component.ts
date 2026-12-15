@@ -2,6 +2,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UserService } from '../User/user';
+import { environment } from '../environments/environments';
 @Component({
   selector: 'app-profile',
   standalone: true,
@@ -13,7 +14,7 @@ import { UserService } from '../User/user';
 export class ProfileComponent {
   showProfile = false;
   isLoggedIn = true;
-
+  private UIUrl = environment.UIUrl;
   currentRecord = "0 Wins, 0 Losses"
   currentStanding = "1st"
 
@@ -42,7 +43,7 @@ export class ProfileComponent {
 
   login() {
   // Redirect to your Discord login endpoint
-  window.location.href = 'http://localhost:4200/login';
+  window.location.href = `${this.UIUrl}`;
   this.isLoggedIn = true; 
   }
 
@@ -52,7 +53,7 @@ export class ProfileComponent {
     
     this.userService.teamName = "";
     this.userService.discordName = "";
-    window.location.href = 'http://localhost:4200/login';
+    window.location.href = `${this.UIUrl}`;
     // Add Discord logout API integration here.
 
     

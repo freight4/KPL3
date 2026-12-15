@@ -1,20 +1,22 @@
+
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Env files live outside the app, in <repo>/env/ (git-ignored)
+# Env files live outside the app, in <repo>/env/
 ENV_DIR = Path(__file__).resolve().parents[2] / "env"
+
 ENV_FILES = [
     ENV_DIR / "discord.env",
-    ENV_DIR / "database.env",   # loaded last, so its DB credentials win
+    ENV_DIR / "database.env",
 ]
 
+# Load local environment files if they exist.
+# override=False ensures existing system/container variables
+# take priority over values in .env files.
 for env_path in ENV_FILES:
-    if not env_path.exists():
-        raise FileNotFoundError(
-            f"Env file not found: {env_path}"
-        )
-    load_dotenv(dotenv_path=env_path, override=True)
+    if env_path.exists():
+        load_dotenv(dotenv_path=env_path, override=False)
 
 
 # Shared environment variables

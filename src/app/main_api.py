@@ -8,13 +8,27 @@ from Discord_API.Discord_API import router as discord_auth_router
 from Draft.draft_api import router as draft_router
 from Team_Info_API.Team_Info_API import router as team_router
 from Pokemon_API.pokemon_api import router as pokemon_router
-from config import SESSION_SECRET
+from config import SESSION_SECRET, FRONTEND_URL
 from websocket_manager import manager
 
 
 
 
 app = FastAPI(title="FPSL API")
+
+
+
+# Health Check Endpoints
+@app.get("/")
+async def root():
+    return {"status": "healthy", "service": "KPL API"}
+
+
+@app.get("/health")
+async def health():
+    return {"status": "healthy"}
+
+
 # Session Middleware
 app.add_middleware(
     SessionMiddleware,
@@ -30,7 +44,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:8501",
-        "http://localhost:4200"
+        "http://localhost:4200",
+        FRONTEND_URL
     ],
     allow_credentials=True,
     allow_methods=["*"],

@@ -15,7 +15,8 @@ from config import (
     DISCORD_REDIRECT_URI,
     KPL_DB_HOST,
     KPL_DB_USERNAME,
-    KPL_DB_PASSWORD
+    KPL_DB_PASSWORD, 
+    FRONTEND_URL
 )
 
 # ==================================================
@@ -30,6 +31,8 @@ required_variables = {
     "DISCORD_CLIENT_SECRET": DISCORD_CLIENT_SECRET,
     "DISCORD_REDIRECT_URI": DISCORD_REDIRECT_URI
 }
+
+
 
 
 
@@ -224,7 +227,7 @@ async def discord_callback(request: Request):
                             type: "KPL_DISCORD_AUTH",
                             user: {user_json}
                         }},
-                        "http://localhost:4200"
+                        "{FRONTEND_URL}"
                     );
 
                     window.close();

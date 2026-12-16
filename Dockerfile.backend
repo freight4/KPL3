@@ -10,7 +10,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application files
-COPY . .
+
+COPY src/app ./src/app
 
 # Change working directory to API folder
 WORKDIR /KPL3/src/app

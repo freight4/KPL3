@@ -23,7 +23,11 @@ ng serve --port 4200
 Push New Image:
 
 Step 1: Build the Image
-docker build -t kpl-angular:latest .
+A: backend
+docker build -f Dockerfile.backend -t name:tag .
+
+B: frontend
+docker build -f Dockerfile.frontend -t name:tag .
 
 Step 2: Stop Old Container:
 docker stop kpl-angular-app
@@ -53,12 +57,19 @@ Use Docker Desktop to run. It is far easier to run and stop
 ========================================
     AWS Lightsail Pushing Container 
 ========================================
-Command: 
+Command for frontend: 
 aws lightsail push-container-image \
     --region us-east-2 \
     --service-name kpl-frontend \
     --label kpl-angular \
     --image kpl-angular:latest 
+
+Command for backend: 
+aws lightsail push-container-image \
+    --region us-east-2 \
+    --service-name kpl-api \
+    --label kpl-api \
+    --image kpl-api:dec_15_26 
 
 
 Arguments:
@@ -68,6 +79,16 @@ label = the name of the docker image your trying to push
 image = the exact name and the version of the image you are trying to push 
 
 
+
+========================================
+    AWS Lightsail Containers 
+========================================
+1. Update Image
+2. Double Check Environment Variables
+3. For UI set port to 4200
+4. For API set port to 8000
+5. Deploy and test
+*NOTE: Containers can only be modified when 'enabled'
 
 ========================================
     First-Time Setup (Install Dependencies)

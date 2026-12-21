@@ -15,8 +15,9 @@ from config import (
     DISCORD_REDIRECT_URI,
     KPL_DB_HOST,
     KPL_DB_USERNAME,
-    KPL_DB_PASSWORD, 
-    FRONTEND_URL
+    KPL_DB_PASSWORD,
+    FRONTEND_URL,
+    ACTIVE_SEASON
 )
 
 # ==================================================
@@ -88,9 +89,10 @@ def save_or_get_team(id, username):
 
     try:
 
+        # Team_Info has one row per coach per season; the site works with ACTIVE_SEASON.
         cursor.execute(
-            "SELECT * FROM Team_Info WHERE discord_id = %s",
-            (id,)
+            "SELECT * FROM Team_Info WHERE discord_id = %s AND draft_season = %s",
+            (id, ACTIVE_SEASON)
         )
 
         existing_user = cursor.fetchone()
@@ -101,20 +103,36 @@ def save_or_get_team(id, username):
                 """
                 UPDATE Team_Info
                 SET discord_name = %s
-                WHERE discord_id = %s
+                WHERE discord_id = %s AND draft_season = %s
                 """,
-                (username, id)
+                (username, id, ACTIVE_SEASON)
             )
 
         else:
 
+            # First login this season: keep the role from the coach's latest season (new users
+            # start as Player). team_name stays NULL, so the "needs team name" prompt asks for
+            # this season's name.
+            cursor.execute(
+                """
+                SELECT role FROM Team_Info
+                WHERE discord_id = %s
+                ORDER BY created_at DESC
+                LIMIT 1
+                """,
+                (id,)
+            )
+
+            previous = cursor.fetchone()
+            role = previous["role"] if previous else "Player"
+
             cursor.execute(
                 """
                 INSERT INTO Team_Info
-                (discord_id, discord_name, team_name, role)
-                VALUES (%s, %s, NULL, 'Player')
+                (discord_id, draft_season, discord_name, team_name, role)
+                VALUES (%s, %s, %s, NULL, %s)
                 """,
-                (id, username)
+                (id, ACTIVE_SEASON, username, role)
             )
 
         connection.commit()
@@ -124,9 +142,9 @@ def save_or_get_team(id, username):
             SELECT unique_id, discord_id, discord_name, team_name,
                    guest_name, role, created_at
             FROM Team_Info
-            WHERE discord_id = %s
+            WHERE discord_id = %s AND draft_season = %s
             """,
-            (id,)
+            (id, ACTIVE_SEASON)
         )
 
         team = cursor.fetchone()
@@ -326,9 +344,9 @@ async def update_team_name(
             """
             UPDATE Team_Info
             SET team_name = %s
-            WHERE discord_id = %s
+            WHERE discord_id = %s AND draft_season = %s
             """,
-            (team_name, user["discord_id"])
+            (team_name, user["discord_id"], ACTIVE_SEASON)
         )
 
         connection.commit()

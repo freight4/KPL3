@@ -70,9 +70,9 @@ async def save_draft_pick(
             """
             SELECT role, team_name
             FROM Team_Info
-            WHERE discord_id = %s
+            WHERE discord_id = %s AND draft_season = %s
             """,
-            (discord_id,)
+            (discord_id, pick.draft_season)
         )
 
         db_user = cursor.fetchone()
@@ -158,9 +158,9 @@ async def delete_draft_pick(
             """
             SELECT role
             FROM Team_Info
-            WHERE discord_id = %s
+            WHERE discord_id = %s AND draft_season = %s
             """,
-            (discord_id,)
+            (discord_id, pick.draft_season)
         )
 
         db_user = cursor.fetchone()
@@ -224,6 +224,7 @@ def retreive_team_info(season):
                 AND p.pokemon_id = t.pokemon_id
             INNER JOIN Team_Info ti
                 ON ti.discord_id = t.discord_id
+                AND ti.draft_season = t.draft_season
             WHERE t.draft_season = %s
             ORDER BY ti.team_name, p.num, t.pokemon_id
             """,

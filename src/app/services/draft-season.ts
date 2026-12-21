@@ -1,3 +1,3 @@
-// The draft season the app shows. Must match a season loaded into the Pokemon table
-// (python scripts/db/load_pokemon.py <season>).
+// Fallback season, used only if the server's active season (ACTIVE_SEASON, served by GET /season/active)
+// cannot be loaded. Read the current season from SeasonService, not from here.
 export const DRAFT_SEASON = 's4';

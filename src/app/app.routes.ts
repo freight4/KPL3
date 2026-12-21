@@ -6,6 +6,7 @@ import { ScheduleBuilderComponent } from './Schedule_Builder/schedule_builder.co
 import { ProfileComponent } from './Profile/profile.component';
 import { LoginComponent } from './Login/login.component';
 import { CreateTeamComponent } from './create-team/create-team.component';
+import { StandingsComponent } from './League/standings/standings.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -13,7 +14,10 @@ export const routes: Routes = [
   { path: 'draft', component: DraftComponent },
   { path: 'free-agents', component: FreeAgentsComponent },
   { path: 'team-builder', component: TeamBuilderComponent },
-  { path: 'schedule_builder', component: ScheduleBuilderComponent },
+  { path: 'schedule', component: ScheduleBuilderComponent },
+  { path: 'schedule_builder', redirectTo: '/schedule', pathMatch: 'full' },
+  { path: 'standings', component: StandingsComponent },
+  { path: 'playoffs', redirectTo: '/standings', pathMatch: 'full' },
   { path: 'profile', component:ProfileComponent},
   { path: 'create-team', component:CreateTeamComponent}
 ];

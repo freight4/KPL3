@@ -30,6 +30,15 @@ KPL_DB_USERNAME = os.getenv("KPL_DB_USERNAME")
 KPL_DB_PASSWORD = os.getenv("KPL_DB_PASSWORD")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:4200")
 
+# The season the site is running (draft, schedule, standings, logins). Set ACTIVE_SEASON in an env
+# file to switch seasons; it must match a season loaded into the Pokemon table.
+ACTIVE_SEASON = os.getenv("ACTIVE_SEASON", "s4")
+
+# Bot token for reminder DMs. Optional: without it, the reminder endpoint reports that Discord
+# messaging is not configured and everything else still works.
+DISCORD_BOT_TOKEN = os.getenv("DISCORD_BOT_TOKEN")
+
+
 # Validate required variables
 required_variables = {
     "DISCORD_CLIENT_ID": DISCORD_CLIENT_ID,

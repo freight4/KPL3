@@ -1,0 +1,53 @@
+.bracket {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.bracket-round {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+}
+
+.bracket-round h4 {
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+.bracket-matches {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  gap: 12px;
+}
+
+.bracket-match {
+  background: rgba(224, 224, 224, 0.85);
+  color: #000;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.bracket-match:hover {
+  border-color: #f1c40f;
+}
+
+.bracket-match.mine {
+  border-color: #2ecc71;
+}
+
+.bracket-team {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.bracket-team + .bracket-team {
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+}

@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { Pokemon } from '../../classes/Pokemon';
 import { Team } from './team.model';
-import { DRAFT_SEASON } from '../../services/draft-season';
+import { SeasonService } from '../../services/season.service';
 import { environment } from '../../environments/environments';
 
 export interface DraftUpdate {
@@ -29,7 +29,7 @@ export class TeamService {
 
   draftUpdates$ = this.draftUpdatesSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private season: SeasonService) {}
 
   // =====================================
   // REST API CALLS
@@ -45,7 +45,7 @@ export class TeamService {
   saveDraftPick(pokemonId: string): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/draft/pick`,
-      { pokemon_id: pokemonId, draft_season: DRAFT_SEASON },
+      { pokemon_id: pokemonId, draft_season: this.season.active },
       { withCredentials: true }
     );
   }
@@ -53,14 +53,14 @@ export class TeamService {
   deleteDraftPick(pokemonId: string): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/draft/delete_pick`,
-      { pokemon_id: pokemonId, draft_season: DRAFT_SEASON },
+      { pokemon_id: pokemonId, draft_season: this.season.active },
       { withCredentials: true }
     );
   }
 
   getDraftedTeams(): Observable<any> {
   return this.http.get(
-    `${this.apiUrl}/draft/teams?season=${DRAFT_SEASON}`,
+    `${this.apiUrl}/draft/teams?season=${this.season.active}`,
     { withCredentials: true }
   );
 }

@@ -1,99 +1,230 @@
-<h2 style="text-align:center; margin:20px 0; color:#ffffff;">
-  Team Schedule
-</h2>
+<h2 class="page-title">Season {{ season }} Schedule</h2>
 
-<!-- Generate Schedule Button -->
-<div style="text-align:center; margin-bottom:16px;">
-  <button
-    (click)="generateSchedule()"
-    style="
-      padding:8px 16px;
-      font-weight:bold;
-      border-radius:6px;
-      border:none;
-      cursor:pointer;
-      background-color:#4864b3;
-      color:white;
-      transition: all 0.2s ease-in-out;
-    "
-    onmouseover="this.style.backgroundColor='#2a4a8b'"
-    onmouseout="this.style.backgroundColor='#4864b3'"
-  >
-    Generate Schedule
-  </button>
-</div>
-<div *ngIf="schedule.length" style="text-align:center; margin:24px 0;">
-  <button
-    (click)="exportScheduleToCSV()"
-    style="
-      padding:8px 16px;
-      font-weight:bold;
-      border-radius:6px;
-      border:none;
-      cursor:pointer;
-      background-color:#2ecc71;
-      color:white;
-      transition: all 0.2s ease-in-out;
-    "
-    onmouseover="this.style.backgroundColor='#27ae60'"
-    onmouseout="this.style.backgroundColor='#2ecc71'"
-  >
-    Export Schedule to CSV
-  </button>
-</div>
-<!-- Schedule Container -->
-<div
-  *ngIf="schedule.length"
-  style="
-    width:90%;
-    margin:auto;
-    background-color: rgba(72, 100, 179, 0.8);
-    padding:16px;
-    border-radius:8px;
-    box-shadow:0 2px 6px rgba(0,0,0,0.2);
-  "
->
-
-  <!-- Week Blocks -->
-  <div *ngFor="let week of schedule" style="margin-bottom:24px;">
-
-    <!-- Week Header -->
-    <h3 style="text-align:center; color:#ffffff; margin-bottom:12px;">
-      Week {{ week.week }}
-    </h3>
-
-    <!-- Weekly Matchups -->
-    <table style="width:100%; border-collapse:collapse;">
+<!-- My upcoming matches -->
+@if (upcoming.length) {
+  <div class="panel">
+    <h3>Your open matches</h3>
+    <table class="league-table">
       <thead>
-        <tr style="background:#e0e0e0;">
-          <th style="padding:8px; border:1px solid #000000;">Home</th>
-          <th style="padding:8px; border:1px solid #000000;">vs</th>
-          <th style="padding:8px; border:1px solid #000000;">Away</th>
-        </tr>
+        <tr><th>When</th><th>Opponent</th><th>Discord</th><th></th></tr>
       </thead>
-
       <tbody>
-        <tr
-          *ngFor="let game of week.games"
-          style="
-            border-bottom:1px solid #000000;
-            background-color: rgba(224,224,224,0.5);
-          "
-        >
-          <td style="text-align:center; padding:6px; color:#000000;">
-            {{ game[0].name }}
-          </td>
-          <td style="text-align:center; padding:6px; color:#000000;">
-            vs
-          </td>
-          <td style="text-align:center; padding:6px; color:#000000;">
-            {{ game[1].name }}
-            
-          </td>
-        </tr>
+        @for (m of upcoming; track m.match_id) {
+          <tr class="clickable" (click)="open(m)">
+            <td>{{ when(m) }}@if (m.best_of > 1) { <span class="muted"> · Best of {{ m.best_of }}</span> }</td>
+            <td>{{ m.opponent_team }}</td>
+            <td>{{ m.opponent_discord }}</td>
+            <td><button class="btn btn-small btn-green">Report score</button></td>
+          </tr>
+        }
       </tbody>
     </table>
-
+    <p class="muted" style="text-align:center;">This week's games and any earlier ones not played yet. Message your opponents on Discord to set them up.</p>
   </div>
-</div>
+}
 
+<!-- Admin -->
+<!-- Disputes: admins see all; a coach sees disputes on their own games. Hidden when there are none. -->
+@if (disputes.length) {
+  <div class="panel" [class.admin-panel]="user.isAdmin">
+    <h3>Disputes</h3>
+    <table class="league-table">
+      <thead>
+        <tr><th>Match</th><th>Raised by</th><th>Current score</th><th>Proposed</th><th>Note</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        @for (d of disputes; track d.submission_id) {
+          <tr class="clickable" (click)="d.match && open(d.match)">
+            <td>
+              @if (d.match) {
+                {{ d.match.stage === 'regular' ? 'Week ' + d.match.week : 'Playoffs R' + d.match.playoff_round }}:
+                {{ d.match.home_team }} vs {{ d.match.away_team }}
+              } @else { (match removed) }
+            </td>
+            <td>{{ d.raised_by_team }}</td>
+            <td>@if (d.match && d.match.status !== 'scheduled') { {{ d.match.home_score }} – {{ d.match.away_score }} } @else { – }</td>
+            <td>
+              @if (d.games?.length) {
+                @for (g of d.games; track $index) { <div>{{ g.home_score }} – {{ g.away_score }}</div> }
+              } @else if (d.home_score !== null) {
+                {{ d.home_score }} – {{ d.away_score }}
+              } @else { – }
+            </td>
+            <td style="text-align:left;">{{ d.note }}</td>
+            <td>
+              @if (d.status === 'open') {
+                <span class="badge badge-pending">Open</span>
+              } @else {
+                <span class="badge badge-final">Resolved</span>
+                @if (d.resolved_by_name) { <div style="font-size:11px;">by {{ d.resolved_by_name }}</div> }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="muted" style="text-align:center;">
+      @if (user.isAdmin) { Click a dispute to open the match and set the correct score. }
+      @else { An admin will review open disputes. The reported score counts until it is changed. }
+    </p>
+  </div>
+}
+
+@if (user.isAdmin) {
+  <div class="panel admin-panel">
+    <h3>Generate schedule</h3>
+    <div class="row">
+      <label>Games per team <input type="number" min="1" [(ngModel)]="gamesPerTeam"></label>
+      <label>Games per week <input type="number" min="1" [(ngModel)]="gamesPerWeek"></label>
+    </div>
+    <div class="row">
+      @for (t of seasonTeams; track t.discord_id) {
+        <label style="flex-direction:row; align-items:center;">
+          <input type="checkbox" [checked]="included.has(t.discord_id)"
+                 (change)="toggleTeam(t.discord_id, $any($event.target).checked)">
+          {{ t.team_name }} <span class="muted">({{ t.picks }} picks)</span>
+        </label>
+      }
+    </div>
+    <p class="muted" style="text-align:center;">
+      {{ included.size }} teams. Each pair plays at most once; {{ included.size - 2 }} games is not allowed
+      (teams that miss each other would have identical schedules).
+    </p>
+    <div class="row">
+      <button class="btn btn-green" [disabled]="generating || included.size < 2" (click)="generate()">
+        {{ weeks.length ? 'Regenerate schedule' : 'Generate schedule' }}
+      </button>
+    </div>
+    @if (generateMessage) { <div class="notice">{{ generateMessage }}</div> }
+    @if (generateError) { <div class="error">{{ generateError }}</div> }
+  </div>
+
+  <div class="panel admin-panel">
+    <h3>Discord reminders</h3>
+    <div class="row">
+      <label>Open matches through week <input type="number" min="1" [(ngModel)]="remindWeek"></label>
+      <button class="btn" [disabled]="reminding" (click)="remind(true)">Preview</button>
+      <button class="btn btn-green" [disabled]="reminding" (click)="remind(false)">Send DMs</button>
+    </div>
+    @if (reminderError) { <div class="error">{{ reminderError }}</div> }
+    @if (reminderResults.length) {
+      <table class="league-table">
+        <thead><tr><th>Team</th><th>Matches</th><th>Status</th><th>Message / error</th></tr></thead>
+        <tbody>
+          @for (r of reminderResults; track r.discord_id) {
+            <tr>
+              <td>{{ r.team_name }}</td>
+              <td>{{ r.matches }}</td>
+              <td>{{ r.status }}</td>
+              <td style="text-align:left; white-space:pre-wrap;">{{ r.message || r.error || r.reason }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+}
+
+<!-- Filters -->
+@if (weeks.length) {
+  <div class="panel">
+    <div class="row" style="margin:0;">
+      @if (user.discordId) {
+        <label style="flex-direction:row; align-items:center;">
+          <input type="checkbox" [(ngModel)]="onlyMine"> My games
+        </label>
+      }
+      <label>
+        Team
+        <select [(ngModel)]="teamFilter" [disabled]="onlyMine">
+          <option value="">All teams</option>
+          @for (t of teams; track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+        </select>
+      </label>
+      <label>
+        Week
+        <select [(ngModel)]="weekFilter">
+          <option value="">All weeks</option>
+          @for (w of weeks; track w.week) { <option [ngValue]="w.week">Week {{ w.week }}</option> }
+          @if (playoffRounds.length) { <option value="playoffs">Playoffs</option> }
+        </select>
+      </label>
+      <button class="btn btn-green" (click)="exportScheduleToCSV()">Export to CSV</button>
+    </div>
+  </div>
+}
+
+<!-- Schedule -->
+@if (loading) {
+  <p class="page-title">Loading…</p>
+} @else if (error) {
+  <div class="panel"><div class="error">{{ error }}</div></div>
+} @else if (!weeks.length) {
+  <div class="panel"><p style="text-align:center;">No schedule yet for {{ season }}.</p></div>
+} @else {
+  <div class="panel">
+    @for (week of visibleWeeks; track week.week) {
+      <h3 class="week-header">
+        Week {{ week.week }}
+        @if (week.week === currentWeek) { <span class="current">Current week</span> }
+      </h3>
+      <table class="league-table">
+        <thead>
+          <tr><th>Home</th><th>Score</th><th>Away</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (g of week.games; track g.match_id) {
+            <tr class="clickable" [class.mine]="isMine(g)" (click)="open(g)">
+              <td [class.winner]="g.winner_id && g.winner_id === g.home_id">{{ g.home_team }}</td>
+              <td>{{ score(g) }}</td>
+              <td [class.winner]="g.winner_id && g.winner_id === g.away_id">{{ g.away_team }}</td>
+              <td><span class="badge badge-{{ g.status }}">{{ g.status }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @for (r of visiblePlayoffRounds; track r.round) {
+      <h3 class="week-header">
+        Playoffs · {{ r.name }}
+        @if (r.best_of > 1) { <span class="muted">Best of {{ r.best_of }}</span> }
+      </h3>
+      <table class="league-table">
+        <thead>
+          <tr><th>Match</th><th>Game</th><th>Home</th><th>Score</th><th>Away</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (row of playoffRows(r); track row.series.match_id + '-' + row.game) {
+            <tr class="clickable" [class.mine]="isMine(row.series)" [class.game-first]="!row.game || row.game === 1"
+                (click)="open(row.series)">
+              <td>
+                @if (!row.game || row.game === 1) {
+                  {{ row.matchNo }}
+                  @if (row.series.best_of > 1 && seriesScore(row.series)) {
+                    <div style="font-size:11px;">Series {{ seriesScore(row.series) }}</div>
+                  }
+                }
+              </td>
+              <td>{{ row.game ?? '–' }}</td>
+              <td [class.winner]="row.winner_id && row.winner_id === row.series.home_id">{{ side(row.series, 'home') }}</td>
+              <td>{{ row.home_score === null ? 'vs' : row.home_score + ' – ' + row.away_score }}</td>
+              <td [class.winner]="row.winner_id && row.winner_id === row.series.away_id">{{ side(row.series, 'away') }}</td>
+              <td><span class="badge badge-{{ row.status === 'not needed' ? 'notneeded' : row.status }}">{{ row.status }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (r.best_of > 1) {
+        <p class="muted" style="text-align:center;">First to {{ firstTo(r.games[0]) }} wins takes the series. Click a game to report the next one.</p>
+      }
+    }
+    @if (!visibleWeeks.length && !visiblePlayoffRounds.length) {
+      <p style="text-align:center;">No games match these filters.</p>
+    }
+  </div>
+}
+
+@if (selected) {
+  <app-match-dialog [match]="selected" (closed)="onDialogClosed($event)"></app-match-dialog>
+}

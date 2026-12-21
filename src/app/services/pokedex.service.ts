@@ -3,18 +3,21 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Pokemon } from '../classes/Pokemon';
 import { Pokedex } from '../classes/Pokedex';
-import { DRAFT_SEASON } from './draft-season';
+import { SeasonService } from './season.service';
 import { environment } from '../environments/environments';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PokedexService {
-  // Served from the Pokemon table by src/app/Pokemon_API/pokemon_api.py
   private apiUrl = environment.apiUrl;
-  private dataUrl = `${this.apiUrl}/pokemon?season=${DRAFT_SEASON}`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private season: SeasonService) {}
+
+  // Served from the Pokemon table by src/app/Pokemon_API/pokemon_api.py
+  private get dataUrl(): string {
+    return `${this.apiUrl}/pokemon?season=${this.season.active}`;
+  }
 
   /**
    * Loads the Pokemon data from JSON and returns a Pokedex instance

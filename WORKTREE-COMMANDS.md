@@ -244,6 +244,65 @@ git push origin --delete <old-branch>          # optional: or click "Delete bran
 - Files that were tracked on the old branch but are gitignored on `main_4` (e.g. `node_modules/`)
   stay on disk after the switch. If a folder looks broken, rebuild it (see the table above).
 
+## Find leftover files: untracked, ignored, to-be-deleted
+Read-only, except `git clean -fd` (which really deletes).
+```bash
+git status -sb -uall                          # untracked files (??), listed one by one, not just folders
+git ls-files --others --exclude-standard      # same list, one path per line
+git status --ignored -sb | grep '^!!'         # ignored files (node_modules, env, __pycache__, dist)
+git clean -nd                                 # dry run: what `git clean` WOULD delete (-n = nothing deleted)
+```
+For each untracked file decide:
+- **Track it:** it is source or docs the project needs -> `git add <file>`.
+- **Ignore it:** generated, secret or machine-specific -> add a rule to `.gitignore`.
+- **Delete it:** an old copy or scratch file -> `rm <file>`.
+
+Only run `git clean -fd` after reading the `git clean -nd` list.
+
+## Don't lose ignored files when pulling or switching
+Git deletes files from disk only when they were tracked and the move you are making untracks or
+removes them (merge, fast-forward, `git switch`). Ignored files that were never tracked are safe.
+Preview before any pull or switch:
+```bash
+git fetch origin
+git diff --diff-filter=D --name-only HEAD origin/main_4    # files the move will DELETE from your disk
+git ls-files -ci --exclude-standard                        # tracked files that are also ignored (risky: should be empty on main_4)
+```
+If the list contains `node_modules/` (any branch from before the cleanup PR, #11, still tracks it),
+copy those folders out first, move, then copy them back:
+```powershell
+$bk = "C:\Users\Kyle\kpl3-backup"
+robocopy node_modules         "$bk\node_modules"         /E /NFL /NDL /NJH /NJS
+robocopy scripts\node_modules "$bk\scripts\node_modules" /E /NFL /NDL /NJH /NJS
+robocopy env                  "$bk\env"                  /E /NFL /NDL /NJH /NJS
+git switch -c <new-branch> origin/main_4                   # or the pull / merge
+robocopy "$bk\node_modules"         node_modules         /E /NFL /NDL /NJH /NJS
+robocopy "$bk\scripts\node_modules" scripts\node_modules /E /NFL /NDL /NJH /NJS
+robocopy "$bk\env"                  env                  /E /NFL /NDL /NJH /NJS
+```
+robocopy exit codes 0-7 mean success. `__pycache__/` needs no backup: Python recreates it.
+`env/` is the one that cannot be rebuilt, so always keep a copy outside the repo.
+
+Copy ignored folders from one worktree to the other (e.g. feature -> main):
+```powershell
+robocopy C:\Users\Kyle\Documents\GitHub\KPL3-feature\scripts\node_modules C:\Users\Kyle\Documents\GitHub\KPL3-main\scripts\node_modules /E /NFL /NDL /NJH /NJS
+robocopy C:\Users\Kyle\Documents\GitHub\KPL3-feature\env C:\Users\Kyle\Documents\GitHub\KPL3-main\env /E /NFL /NDL /NJH /NJS
+```
+Once a worktree's branch is based on a `main_4` that has them ignored, later pulls leave them alone.
+
+## Branches: local vs live on GitHub
+```bash
+git fetch origin --prune                      # sync the remote list; drops branches deleted on GitHub
+git branch -vv                                # local branches, upstream, [ahead/behind]; [gone] = deleted on GitHub
+git branch -vv | grep ': gone\]'              # only local branches whose remote is deleted
+git branch -r                                 # branches on GitHub, as of your last fetch
+git ls-remote --heads origin                  # live truth straight from GitHub, no fetch needed
+git branch --merged origin/main_4             # local branches already merged: safe to delete with -d
+git branch --no-merged origin/main_4          # local branches with work not in main_4: don't delete
+git worktree list                             # which branch is checked out in each worktree
+```
+A branch that is `[gone]` and also in `--merged` is safe to delete with `git branch -d`.
+
 ## Gotchas
 - `fatal: 'X' is already checked out at ...` -> that branch is open in the other worktree.
 - Don't `git checkout` the other worktree's branch; make a new worktree or switch that folder first.

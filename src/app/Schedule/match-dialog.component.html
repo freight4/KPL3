@@ -1,0 +1,206 @@
+<div class="backdrop" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <h3>{{ title }}</h3>
+    <p style="text-align:center; margin:0 0 8px;">
+      <strong>{{ teamName(match.home_id) }}</strong>
+      @if (match.home_discord) { <span class="muted">({{ match.home_discord }})</span> }
+      vs
+      <strong>{{ teamName(match.away_id) }}</strong>
+      @if (match.away_discord) { <span class="muted">({{ match.away_discord }})</span> }
+    </p>
+    <p style="text-align:center; margin:0;">
+      <span class="badge badge-{{ match.status }}">{{ match.status }}</span>
+    </p>
+
+    <!-- Current result -->
+    @if (match.status === 'projected') {
+      <section>
+        <p class="muted" style="text-align:center;">
+          Projected matchup from the current standings. It is set once the regular season is over and the
+          seeding is settled; scores can be reported then.
+        </p>
+      </section>
+    }
+
+    @if (hasResult) {
+      <section>
+        @if (isSeries && match.games) {
+          <p style="text-align:center;">
+            Series: {{ teamName(match.home_id) }} {{ match.home_wins }} – {{ match.away_wins }} {{ teamName(match.away_id) }}
+          </p>
+          @for (g of match.games; track $index) {
+            <div class="muted" style="text-align:center;">
+              Game {{ $index + 1 }}: {{ g.home_score }} – {{ g.away_score }}, won by {{ teamName(g.winner_id) }}
+            </div>
+          }
+        } @else {
+          <p style="text-align:center;">
+            {{ match.home_score }} – {{ match.away_score }}, won by <strong>{{ teamName(match.winner_id) }}</strong>
+          </p>
+        }
+        @if (match.status === 'disputed') {
+          <p class="muted" style="text-align:center;">A coach disputed this score. It still counts until an admin reviews it.</p>
+        }
+      </section>
+    }
+
+    @if (!teamsKnown) {
+      <section><p class="muted" style="text-align:center;">Both teams for this match aren't known yet.</p></section>
+    }
+
+    <!-- Report the next game of a series -->
+    @if (canReportGame) {
+      <section>
+        <h4>Report game {{ nextGame }}</h4>
+        <p class="muted">
+          First to {{ winsNeeded }} wins takes the series. Report each game as it's played.
+          Remember to save your replays so the score can be checked if needed.
+        </p>
+        <ng-container *ngTemplateOutlet="singleGame; context: { $implicit: game }"></ng-container>
+        <div class="actions">
+          <button class="btn btn-green" [disabled]="busy" (click)="submitGame()">Submit game {{ nextGame }}</button>
+        </div>
+      </section>
+    }
+
+    <!-- Report -->
+    @if (canReport) {
+      <section>
+        <h4>Report the result</h4>
+        <p class="muted">Remember to save your replays so the score can be checked if needed.</p>
+        <ng-container *ngTemplateOutlet="scoreForm; context: { $implicit: report }"></ng-container>
+        <div class="actions">
+          <button class="btn btn-green" [disabled]="busy" (click)="submitReport()">Submit score</button>
+        </div>
+      </section>
+    }
+
+    <!-- Dispute -->
+    @if (canDispute) {
+      <section>
+        <h4>Dispute this score</h4>
+        <p class="muted">Enter the score you think is right and explain what happened. An admin will review it.</p>
+        <ng-container *ngTemplateOutlet="scoreForm; context: { $implicit: dispute }"></ng-container>
+        <label style="display:block; margin-top:8px;">
+          What should be changed?
+          <textarea [(ngModel)]="dispute.note" maxlength="1000"></textarea>
+        </label>
+        <div class="actions">
+          <button class="btn btn-red" [disabled]="busy" (click)="submitDispute()">Send dispute</button>
+        </div>
+      </section>
+    }
+
+    <!-- Admin -->
+    @if (user.isAdmin && teamsKnown && hasResult) {
+      <section class="admin-section">
+        <h4>Admin: set the score</h4>
+        <p class="muted">
+          Saving resolves any open disputes and marks the match final@if (isSeries) {, or keeps the series open if
+          nobody has {{ winsNeeded }} wins yet}.
+        </p>
+        <ng-container *ngTemplateOutlet="scoreForm; context: { $implicit: adminEdit }"></ng-container>
+        <div class="actions">
+          <button class="btn btn-gray" [disabled]="busy" (click)="clearScore()">Clear score</button>
+          <button class="btn btn-green" [disabled]="busy" (click)="submitAdmin()">Save score</button>
+        </div>
+      </section>
+    }
+
+    @if (error) { <div class="error">{{ error }}</div> }
+
+    <div class="actions">
+      <button class="btn btn-gray" (click)="close()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Score inputs for one game -->
+<ng-template #singleGame let-form>
+  <div class="row">
+    <label>
+      {{ teamName(match.home_id) }}
+      <select [(ngModel)]="form.home_score" (ngModelChange)="guessWinner(form)">
+        @for (n of scoreOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+      </select>
+    </label>
+    <label>
+      {{ teamName(match.away_id) }}
+      <select [(ngModel)]="form.away_score" (ngModelChange)="guessWinner(form)">
+        @for (n of scoreOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+      </select>
+    </label>
+    <label>
+      Winner
+      <select [(ngModel)]="form.winner_id">
+        <option value="">Choose…</option>
+        <option [value]="match.home_id">{{ teamName(match.home_id) }}</option>
+        <option [value]="match.away_id">{{ teamName(match.away_id) }}</option>
+      </select>
+    </label>
+  </div>
+  <p class="muted">Score = Pokémon left at the end. Pick the winner yourself for a forfeit.</p>
+</ng-template>
+
+<!-- Score inputs: one game, or game-by-game for a series -->
+<ng-template #scoreForm let-form>
+  @if (!isSeries) {
+    <div class="row">
+      <label>
+        {{ teamName(match.home_id) }}
+        <select [(ngModel)]="form.home_score" (ngModelChange)="guessWinner(form)">
+          @for (n of scoreOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+        </select>
+      </label>
+      <label>
+        {{ teamName(match.away_id) }}
+        <select [(ngModel)]="form.away_score" (ngModelChange)="guessWinner(form)">
+          @for (n of scoreOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+        </select>
+      </label>
+      <label>
+        Winner
+        <select [(ngModel)]="form.winner_id">
+          <option value="">Choose…</option>
+          <option [value]="match.home_id">{{ teamName(match.home_id) }}</option>
+          <option [value]="match.away_id">{{ teamName(match.away_id) }}</option>
+        </select>
+      </label>
+    </div>
+    <p class="muted">Score = Pokémon left at the end. Pick the winner yourself for a forfeit.</p>
+  } @else {
+    @for (g of form.games; track $index; let i = $index) {
+      <div class="row">
+        <span>Game {{ i + 1 }}</span>
+        <label>
+          {{ teamName(match.home_id) }}
+          <select [(ngModel)]="g.home_score" (ngModelChange)="guessWinner(g)">
+            @for (n of scoreOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+          </select>
+        </label>
+        <label>
+          {{ teamName(match.away_id) }}
+          <select [(ngModel)]="g.away_score" (ngModelChange)="guessWinner(g)">
+            @for (n of scoreOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
+          </select>
+        </label>
+        <label>
+          Winner
+          <select [(ngModel)]="g.winner_id">
+            <option value="">Choose…</option>
+            <option [value]="match.home_id">{{ teamName(match.home_id) }}</option>
+            <option [value]="match.away_id">{{ teamName(match.away_id) }}</option>
+          </select>
+        </label>
+        @if (form.games.length > 1) {
+          <button class="btn btn-small btn-gray" (click)="removeGame(form, i)">Remove</button>
+        }
+      </div>
+    }
+    @if (form.games.length < match.best_of) {
+      <button class="btn btn-small" (click)="addGame(form)">Add game</button>
+    }
+    <p class="muted">Add every game played, in order. The series ends when one team reaches {{ (match.best_of - (match.best_of % 2)) / 2 + 1 }} wins.</p>
+  }
+</ng-template>

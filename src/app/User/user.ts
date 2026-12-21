@@ -10,6 +10,7 @@ export class UserService {
 
   teamName = '';
   discordName = '';
+  discordId = '';
   role = '';
 
   //private API_URL = 'http://localhost:8000';
@@ -28,7 +29,12 @@ export class UserService {
   setDiscordInfo(response: any) {
     this.teamName = response.team_name || '';
     this.discordName = response.discord_name || '';
+    this.discordId = response.discord_id || '';
     this.role = response.role || '';
+  }
+
+  get isAdmin(): boolean {
+    return this.role === 'Admin';
   }
 
   // Save New Team Name

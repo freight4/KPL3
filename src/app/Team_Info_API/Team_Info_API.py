@@ -24,7 +24,8 @@ from config import (
     DISCORD_REDIRECT_URI,
     KPL_DB_HOST,
     KPL_DB_USERNAME,
-    KPL_DB_PASSWORD
+    KPL_DB_PASSWORD,
+    ACTIVE_SEASON
 )
 # ==================================================
 # 1. ENVIRONMENT VARIABLES
@@ -103,6 +104,7 @@ def retreive_team_info(season, discord_id=None):
                 AND p.pokemon_id = t.pokemon_id
             INNER JOIN Team_Info ti
                 ON ti.discord_id = t.discord_id
+                AND ti.draft_season = t.draft_season
             WHERE t.draft_season = %s
                 AND (%s IS NULL OR t.discord_id = %s)
             ORDER BY ti.team_name, p.num, t.pokemon_id
@@ -176,10 +178,11 @@ def get_all_teams():
         cursor.execute("""
             SELECT DISTINCT t.team_name
             FROM Team_Info t
-            WHERE t.team_name IS NOT NULL
+            WHERE t.draft_season = %s
+              AND t.team_name IS NOT NULL
               AND t.team_name != ''
             ORDER BY t.team_name
-        """)
+        """, (ACTIVE_SEASON,))
 
         teams = cursor.fetchall()
 

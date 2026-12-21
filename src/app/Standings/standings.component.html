@@ -1,0 +1,225 @@
+<h2 class="page-title">Season {{ season }} Standings</h2>
+
+@if (loading) {
+  <p class="page-title">Loading…</p>
+} @else if (error) {
+  <div class="panel"><div class="error">{{ error }}</div></div>
+} @else if (!rows.length) {
+  <div class="panel"><p style="text-align:center;">No schedule yet for {{ season }}.</p></div>
+} @else {
+  <div class="panel">
+    <table class="league-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Team</th><th>W</th><th>L</th><th>Win %</th>
+          <th>PF</th><th>PA</th><th>Diff</th><th>Opp. win %</th><th>Opp. avg seed</th>
+          <th title="Random draw result: decides a tie no other tiebreaker settles. Lower wins.">Draw</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows; track r.team_id; let i = $index) {
+          <tr [class.mine]="r.team_id === user.discordId">
+            <td>{{ r.rank }}</td>
+            <td style="text-align:left;">
+              {{ r.team_name }} <span class="muted" style="color:#333;">{{ r.discord_name }}</span>
+              @if (r.draw_pending) { <span class="badge badge-pending">Tied · draw pending</span> }
+              @if (note(i); as n) { <div style="font-size:11px; color:#333;">{{ n }}</div> }
+            </td>
+            <td>{{ r.wins }}</td>
+            <td>{{ r.losses }}</td>
+            <td>{{ r.win_pct | number:'1.3-3' }}</td>
+            <td>{{ r.points_for }}</td>
+            <td>{{ r.points_against }}</td>
+            <td>{{ r.point_diff > 0 ? '+' : '' }}{{ r.point_diff }}</td>
+            <td>{{ r.opp_win_pct | number:'1.3-3' }}</td>
+            <td>{{ r.opp_seed | number:'1.2-2' }}</td>
+            <td>{{ r.draw_rank ?? '–' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- Rules -->
+@if (settings) {
+  <div class="panel">
+    <h3>Tiebreakers</h3>
+    <p style="text-align:center; margin:0;">
+      @for (t of settings.tiebreakers; track t; let last = $last) {
+        {{ $index + 1 }}. {{ label(t) }}@if (!last) { &nbsp;→&nbsp; }
+      }
+      &nbsp;→&nbsp; {{ settings.tiebreakers.length + 1 }}. Random draw, run live with the coaches
+    </p>
+    <p class="muted" style="text-align:center;">
+      When 3 or more teams are tied, the steps are applied to the whole group; once a team is separated,
+      the rest start again from step 1. Head-to-head counts only if every tied team played the others, or one
+      team beat (or lost to) all of them.
+      @if (settings.locked) { The rules are locked for this season. }
+    </p>
+  </div>
+}
+
+<!-- Admin -->
+@if (user.isAdmin && settings) {
+  @if (pendingGroups.length) {
+    <div class="panel admin-panel">
+      <h3>Unresolved ties</h3>
+      @for (g of pendingGroups; track $index) {
+        <div class="row">
+          <span>{{ g.length }} teams: {{ groupNames(g) }}</span>
+          <button class="btn btn-red" (click)="runDraw(g)">Run draw</button>
+        </div>
+      }
+      <p class="muted" style="text-align:center;">
+        The draw numbers these teams after the highest draw number already used. Draw numbers decide any tie in
+        which every team has one.
+      </p>
+    </div>
+  }
+  @if (drawResult) { <div class="panel"><div class="notice">{{ drawResult }}</div></div> }
+  @if (hasDrawRanks) {
+    <div class="panel admin-panel">
+      <h3>Random draw results</h3>
+      <div class="row">
+        <button class="btn btn-red" (click)="clearDraw()">Clear all draw results</button>
+      </div>
+      <p class="muted" style="text-align:center;">
+        Stored in Team_Info.tiebreak_rank, which can also be set by hand.
+      </p>
+    </div>
+  }
+
+  <div class="panel admin-panel">
+    <h3>Tiebreaker order</h3>
+    @if (settings.locked) {
+      <p style="text-align:center;">The rules are locked.</p>
+      <div class="row"><button class="btn btn-gray" [disabled]="saving" (click)="setLocked(false)">Unlock rules</button></div>
+    } @else {
+      @for (t of editing; track t; let i = $index) {
+        <div class="row" style="margin-bottom:4px;">
+          <span style="min-width:220px;">{{ i + 1 }}. {{ label(t) }}</span>
+          <button class="btn btn-small" [disabled]="i < 2" (click)="move(i, -1)">↑</button>
+          <button class="btn btn-small" [disabled]="i === 0 || i === editing.length - 1" (click)="move(i, 1)">↓</button>
+          <button class="btn btn-small btn-gray" [disabled]="i === 0" (click)="remove(i)">Remove</button>
+        </div>
+      }
+      @if (unused.length) {
+        <div class="row">
+          @for (t of unused; track t) {
+            <button class="btn btn-small" (click)="add(t)">Add {{ label(t) }}</button>
+          }
+        </div>
+      }
+      <div class="row">
+        <button class="btn btn-green" [disabled]="saving" (click)="saveTiebreakers()">Save order</button>
+        <button class="btn btn-red" [disabled]="saving" (click)="setLocked(true)">Lock rules for the season</button>
+      </div>
+      <p class="muted" style="text-align:center;">Win % is always first. Set and lock this before the draft so it appears in the league rules.</p>
+    }
+    @if (settingsError) { <div class="error">{{ settingsError }}</div> }
+  </div>
+}
+
+<!-- Playoff bracket -->
+<h2 class="page-title">Playoffs</h2>
+
+@if (user.isAdmin) {
+  <div class="panel admin-panel">
+    <h3>Playoff bracket</h3>
+    <div class="row">
+      <label>Teams <input type="number" min="2" max="32" [(ngModel)]="players" (ngModelChange)="syncRounds()"></label>
+      <label>
+        Seeding
+        <select [(ngModel)]="seedingMode">
+          <option value="locked">Locked (1 v 4, 2 v 3)</option>
+          <option value="select">Select (top seed picks an opponent)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      @for (name of formRounds; track $index) {
+        <label>{{ name }}: best of
+          <input type="number" min="1" max="9" step="2" [(ngModel)]="bestOf[$index]">
+        </label>
+      }
+    </div>
+    <div class="row">
+      <button class="btn btn-green" [disabled]="busy || anyScored" (click)="generate()">
+        {{ hasBracket ? 'Rebuild bracket' : 'Generate bracket' }}
+      </button>
+      @if (hasBracket) {
+        <button class="btn" [disabled]="busy || anyScored" (click)="reseed()">Reseed from current standings</button>
+      }
+    </div>
+    <p class="muted" style="text-align:center;">
+      Seeds come from the current standings, so you can generate early and reseed as the season goes on.
+      Once a playoff score is in, the bracket can't be rebuilt. Top seeds get byes if the team count isn't 2, 4, 8 or 16.
+    </p>
+    @if (warning) { <div class="error">{{ warning }}</div> }
+    @if (actionError) { <div class="error">{{ actionError }}</div> }
+  </div>
+}
+
+@if (bracketLoading) {
+  <p class="page-title">Loading…</p>
+} @else if (bracketError) {
+  <div class="panel"><div class="error">{{ bracketError }}</div></div>
+} @else if (!hasBracket) {
+  <div class="panel"><p style="text-align:center;">No playoff bracket yet.</p></div>
+} @else {
+  <!-- Seeding select: whose pick is it -->
+  @if (bracket!.picker_seed != null) {
+    <div class="panel">
+      <h3>Seeding select</h3>
+      <p style="text-align:center;">It's <strong>{{ pickerName }}</strong>'s turn to pick a first-round opponent.</p>
+      @if (canPick) {
+        <div class="row">
+          @for (o of pickOptions; track o.seed) {
+            <button class="btn" (click)="pick(o.seed)">({{ o.seed }}) {{ o.team_name }}</button>
+          }
+        </div>
+      }
+      @if (actionError && !user.isAdmin) { <div class="error">{{ actionError }}</div> }
+    </div>
+  }
+
+  <div class="panel">
+    @if (bracket!.projected) {
+      <div class="notice">
+        Projected bracket: it follows the current standings and is set once the regular season is over and the
+        seeding is settled. Scores (and seeding-select picks) open then.
+      </div>
+    }
+    <p class="muted" style="text-align:center;">
+      {{ bracket!.seeding_mode === 'select' ? 'Seeding select' : 'Seeding locked' }}.
+      Click a match to report or view the series.
+    </p>
+    <div class="bracket">
+      @for (r of bracket!.rounds; track r.round) {
+        <div class="bracket-round">
+          <h4>{{ r.name }}<br><span class="muted">Best of {{ r.best_of }}</span></h4>
+          <div class="bracket-matches">
+            @for (m of r.matches; track m.match_id) {
+              <div class="bracket-match" [class.mine]="m.home_id === user.discordId || m.away_id === user.discordId"
+                   (click)="open(m)">
+                <div class="bracket-team" [class.winner]="m.winner_id && m.winner_id === m.home_id">
+                  <span>{{ side(m, 'home') }}</span><span>{{ wins(m, 'home') }}</span>
+                </div>
+                <div class="bracket-team" [class.winner]="m.winner_id && m.winner_id === m.away_id">
+                  <span>{{ side(m, 'away') }}</span><span>{{ wins(m, 'away') }}</span>
+                </div>
+                @if (m.status === 'disputed') { <span class="badge badge-disputed">disputed</span> }
+                @if (m.status === 'projected') { <span class="badge badge-projected">projected</span> }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (selected) {
+  <app-match-dialog [match]="selected" (closed)="onDialogClosed($event)"></app-match-dialog>
+}

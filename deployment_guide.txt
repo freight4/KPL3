@@ -16,6 +16,22 @@ In the powershell terminal run the UI:
 ng serve --port 4200
 
 
+Step 4: Point the frontend at your LOCAL backend (s4 manual process)
+The app reads its API/UI URLs from src/app/environments/environments.ts. That file is the only one
+the app uses, and it is committed with the LIVE Lightsail URLs. Next to it are two reference copies:
+  environments.development.ts   local values  (apiUrl http://localhost:8000, UIUrl http://localhost:4200)
+  environments.production.ts    live values   (the kpl-api / kpl-frontend Lightsail URLs)
+The copies are not imported anywhere. To switch, copy the values you want into environments.ts:
+  Running locally (ng serve or a local Docker image): use the development values.
+  Building the image to push to Lightsail:            use the production values.
+Why: with the live URLs, Discord login from localhost opens the LIVE backend, which sends its result
+to the live site, so you land back on the login screen (Guest still works because it skips the backend).
+Before committing or building a push image, make sure environments.ts holds the PRODUCTION values.
+The URL is baked into the JavaScript at build time, so a Docker image has whichever values were in
+environments.ts when it was built. Tag local builds differently (e.g. :local) so they are never pushed.
+TODO for s5: replace this manual copy step with a proper dev/prod setup.
+
+
 
 ========================================
              Build Docker Image
@@ -25,23 +41,100 @@ Push New Image:
 Step 1: Build the Image
 A: backend
 docker build -f Dockerfile.backend -t name:tag .
+   example docker build -f Dockerfile.backend -t fpsl-api:latest .
 
 B: frontend
 docker build -f Dockerfile.frontend -t name:tag .
+   example docker build -f Dockerfile.frontend -t fpsl-angular:latest .
 
 Step 2: Stop Old Container:
-docker stop kpl-angular-app
+docker stop fpsl-angular-app
 
 Step 3: Remove Old Container:
-docker rm kpl-angular-app
+docker rm fpsl-angular-app
+docker rmi fpsl-angular
 
 Step 4: Run the New Container:
-docker run -d --name kpl-angular-app -p 4200:80 kpl-angular:latest
+ docker run -d --name fpsl-angular-app -p 4200:80 fpsl-angular:latest
+ docker run -d --name fpsl-api-app -p 8000:8000 --env-file env/discord.env --env-file env/database.env fpsl-api:latest
+   - The API listens on port 8000 INSIDE the container, so map 8000:8000 (not 8000:80; 80 is the nginx frontend).
+   - The backend image does not contain env/ (Dockerfile.backend only copies src/app), so pass the env files at run time.
+   - Docker's --env-file is stricter than python-dotenv: no spaces around '=' and no quotes around values.
+     Write SESSION_SECRET=abc123, not SESSION_SECRET = "abc123" (spaces give 'contains whitespaces', quotes become part of the value).
+   - TODO (separate PR): rewrite env/*.env in plain KEY=value form so the files work for both Docker and python-dotenv,
+     then always start the API with --env-file instead of typing values with -e.
+       Security: --env-file is fine, and safer than -e, because -e values are saved in your shell history.
+       Either way, anyone who can run docker on the machine can read the values with 'docker inspect'.
+       Never COPY env/ into an image (Dockerfile.backend copies only src/app; keep it that way),
+       and keep env/ git-ignored.
 
 Argument
 kpl-angular = the name of the image you want to give it
 latest = the tag for the image which is used for version control 
 . = used for current directory (should normally be the same each time)
+
+========================================
+             Refresh Local Containers (testing changes)
+========================================
+Use this after changing code, to test the frontend and backend together on localhost.
+Local images are tagged :local so they are never pushed by mistake.
+environments.ts must hold the LOCAL values first (see Run Locally, Step 4).
+
+Run from the repo root (git bash):
+  docker rm -f fpsl-api-app fpsl-angular-app
+  docker build -f Dockerfile.backend  -t fpsl-api:local .
+  docker build -f Dockerfile.frontend -t fpsl-angular:local .
+  docker run -d --name fpsl-api-app     -p 8000:8000 --env-file env/database.env --env-file env/discord.env fpsl-api:local
+  docker run -d --name fpsl-angular-app -p 4200:80   fpsl-angular:local
+Then reload http://localhost:4200.
+Only changed one side? Build and recreate only that container.
+
+Env values:
+  - Env values belong to a CONTAINER, not an image. 'docker rm' deletes the container and the values
+    with it. Values typed into Docker Desktop's "Run" dialog are lost on every refresh.
+  - --env-file re-reads the files every time a container is created, so nothing is typed by hand.
+    This needs the env files in Docker format (KEY=value, no spaces around '=', no quotes;
+    see Step 4 of Build Docker Image). Until they are, you must re-enter the values each refresh.
+  - 'docker restart fpsl-api-app' keeps the values, but it also keeps the OLD code: it does not
+    pick up a rebuilt image.
+
+While actively editing, use "Live Reload Testing" below instead: no rebuild after each change.
+
+========================================
+             Live Reload Testing (updates on every save)
+========================================
+Frontend and backend both pick up saved changes by themselves. Rebuild nothing while editing.
+environments.ts must hold the LOCAL values first (see Run Locally, Step 4).
+
+One-time setup (and after requirements.txt changes): build the backend image
+  docker build -f Dockerfile.backend -t fpsl-api:local .
+
+Step 1: Backend with your code mounted (git bash, from the repo root)
+  docker rm -f fpsl-api-app
+  docker run -d --name fpsl-api-app -p 8000:8000 --env-file env/database.env --env-file env/discord.env \
+    -e WATCHFILES_FORCE_POLLING=true -v "$(pwd -W)/src/app:/KPL3/src/app" fpsl-api:local
+  - -v puts your local src/app folder inside the container in place of the copy baked into the image.
+    The image runs uvicorn with --reload, so saving a .py file restarts the API in a second or two.
+  - WATCHFILES_FORCE_POLLING makes uvicorn check for changed files itself. Without it, saves made on
+    Windows often don't reach the reloader inside the container. It is a setting, not a secret.
+  - $(pwd -W) gives the Windows path of the repo (C:/Users/...), which Docker Desktop needs.
+    In PowerShell use "${PWD}/src/app:/KPL3/src/app" instead.
+  - Watch the API restart and see errors: docker logs -f fpsl-api-app
+  - A syntax error stops the API until you fix and save again; check the logs if requests fail.
+  - --env-file needs the env files in Docker format (see Build Docker Image, Step 4).
+
+Step 2: Frontend with ng serve (any terminal, from the repo root)
+  docker stop fpsl-angular-app        (frees port 4200, if the frontend container is running)
+  ng serve --port 4200
+  - Saving a .ts/.html/.css file rebuilds and reloads the browser by itself.
+  - Stop with Ctrl+C. 'docker start fpsl-angular-app' brings the container back.
+
+Step 3: Open http://localhost:4200 and edit away.
+
+Notes:
+  - The mounted container runs your working copy, unsaved or uncommitted changes included. It is for
+    local testing only; images for Lightsail are always built with 'docker build' (Build Docker Image).
+  - Database changes (migrations) are not reloaded by anything; run them yourself.
 
 ========================================
              See if Docker Image built properly
@@ -131,10 +224,44 @@ npm run publish-sprites -- s4
 
 Notes:
 - s3 is frozen (hand-edited league data); generate refuses to overwrite it.
-- The season the app shows is set in src/app/services/draft-season.ts.
+- The season the site runs is ACTIVE_SEASON in an env file (default s4); the frontend reads it from
+  GET /season/active at startup. src/app/services/season.service.ts falls back to s4 if the server can't be reached.
 - Database schema: scripts/db/schema.sql (migrations in scripts/db/migrations/).
 - Env files live in env/ at the repo root (git-ignored): database.env (KPL_DB_*) and discord.env (Discord settings, SESSION_SECRET).
   src/app/config.py loads both; db_connection.py and scripts/db/load_pokemon.py load database.env.
+  Optional values (put them in discord.env):
+    ACTIVE_SEASON=s4             season for logins, the draft, schedule and standings
+
+
+========================================
+    League Season: Schedule, Standings, Playoffs
+========================================
+One-time setup:
+1. Run scripts/db/migrations/003_season_schedule.sql in DBeaver (adds draft_season to Team_Info,
+   drops the unused Results table, creates Season_Settings, Matchup, Discord_API_Log).
+   Then run scripts/db/migrations/004_match_submissions.sql (creates Match_Submission, adds
+   Team_Info.tiebreak_rank, moves reports/disputes out of Discord_API_Log).
+
+Starting a new season:
+- Set ACTIVE_SEASON to the new season and restart the backend. Each coach's first login creates their
+  row for that season (role copied from last season) and asks for a team name.
+
+During the season (admin buttons on the Schedule and Standings pages; the playoff bracket is on the Standings page):
+- Standings: set and lock the tiebreaker order before the draft.
+- Random draw: run it from the Standings page with the coaches present, or type the numbers into
+  Team_Info.tiebreak_rank (lower wins; every tied team needs a different number). The Draw column shows them.
+- Disputes show on the Schedule page: admins see all, coaches see disputes on their own games.
+- Schedule: generate (games per team, games per week), review disputes.
+- Playoffs (on the Standings page): generate the bracket (teams, best of for each round, locked or select
+  seeding). Until the regular season is over and the seeding is settled, its games show as "projected":
+  they follow the standings by themselves and can't be scored. Seeding-select picks open once it's settled.
+  If a tie among the playoff teams needs the draw after the last game, run it and the bracket updates.
+  "Reseed" rebuilds it by hand (only before any playoff score). Playoff games also appear on the Schedule page.
+
+End of season:
+  python scripts/db/archive_season.py s4            writes scripts/archive/s4.json only
+  python scripts/db/archive_season.py s4 --delete   also deletes that season's Matchup, Match_Submission,
+                                                    Discord_API_Log and Season_Settings rows (after checking the file)
 
 
 ========================================

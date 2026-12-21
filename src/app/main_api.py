@@ -8,7 +8,9 @@ from Discord_API.Discord_API import router as discord_auth_router
 from Draft.draft_api import router as draft_router
 from Team_Info_API.Team_Info_API import router as team_router
 from Pokemon_API.pokemon_api import router as pokemon_router
-from config import SESSION_SECRET, FRONTEND_URL
+from Schedule.schedule_api import router as schedule_router
+from Standings.standings_api import router as standings_router
+from config import SESSION_SECRET, FRONTEND_URL, ACTIVE_SEASON
 from websocket_manager import manager
 
 
@@ -27,6 +29,12 @@ async def root():
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
+
+
+# The season the site is running (ACTIVE_SEASON); the frontend loads it at startup
+@app.get("/season/active")
+async def active_season():
+    return {"season": ACTIVE_SEASON}
 
 
 # Session Middleware
@@ -71,3 +79,5 @@ app.include_router(discord_auth_router)
 app.include_router(draft_router)
 app.include_router(team_router)
 app.include_router(pokemon_router)
+app.include_router(schedule_router)
+app.include_router(standings_router)

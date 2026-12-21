@@ -108,3 +108,245 @@ body {
     font-size: 13px;
   }
 }
+
+/* =========================
+   Shared page components: panels, buttons, tables, badges, messages, dialogs
+   ========================= */
+.page-title {
+  text-align: center;
+  margin: 20px 0;
+  color: #ffffff;
+}
+
+.panel {
+  width: 90%;
+  margin: 0 auto 20px;
+  background-color: rgba(72, 100, 179, 0.8);
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+}
+
+.panel h3 {
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.admin-panel {
+  border: 2px dashed #f1c40f;
+}
+
+.admin-panel > h3::before {
+  content: 'Admin · ';
+  color: #f1c40f;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.row label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 4px;
+}
+
+.panel input, .panel select, .panel textarea,
+.modal input, .modal select, .modal textarea {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-family: Arial, sans-serif;
+}
+
+.panel input[type='number'],
+.modal input[type='number'] {
+  width: 80px;
+}
+
+.btn {
+  padding: 8px 16px;
+  font-weight: bold;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background-color: #2a4a8b;
+  color: white;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: #1d3566;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-green {
+  background-color: #2ecc71;
+}
+
+.btn-green:hover:not(:disabled) {
+  background-color: #27ae60;
+}
+
+.btn-red {
+  background-color: #c0392b;
+}
+
+.btn-red:hover:not(:disabled) {
+  background-color: #962d22;
+}
+
+.btn-gray {
+  background-color: #7f8c8d;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.league-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #000000;
+}
+
+.league-table th {
+  background: #e0e0e0;
+  padding: 8px;
+  border: 1px solid #000000;
+}
+
+.league-table td {
+  text-align: center;
+  padding: 6px;
+  background-color: rgba(224, 224, 224, 0.5);
+  border-bottom: 1px solid #000000;
+}
+
+.league-table tr.clickable td {
+  cursor: pointer;
+}
+
+.league-table tr.clickable:hover td {
+  background-color: rgba(255, 255, 255, 0.75);
+}
+
+.league-table tr.mine td {
+  font-weight: bold;
+}
+
+.winner {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.badge-scheduled { background-color: #7f8c8d; }
+.badge-final { background-color: #27ae60; }
+.badge-disputed { background-color: #e67e22; }
+.badge-pending { background-color: #c0392b; }
+.badge-projected { background-color: #8e44ad; }
+.badge-notneeded { background-color: #bdc3c7; color: #333; }
+.league-table tr.game-first td { border-top: 2px solid #555; }
+
+.error {
+  color: #ffdede;
+  background-color: rgba(192, 57, 43, 0.6);
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin: 8px 0;
+  text-align: center;
+}
+
+.notice {
+  background-color: rgba(46, 204, 113, 0.5);
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin: 8px 0;
+  text-align: center;
+}
+
+.muted {
+  color: #d6def5;
+  font-size: 12px;
+}
+
+.week-header {
+  text-align: center;
+  color: #ffffff;
+  margin: 16px 0 8px;
+}
+
+.week-header .current {
+  font-size: 12px;
+  background: #f1c40f;
+  color: #000;
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin-left: 8px;
+}
+
+/* Modal */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  width: min(560px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #2a4a8b;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.modal h3 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.modal section {
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.modal .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.modal textarea {
+  width: 100%;
+  min-height: 70px;
+}

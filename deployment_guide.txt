@@ -81,9 +81,9 @@ Local images are tagged :local so they are never pushed by mistake.
 environments.ts must hold the LOCAL values first (see Run Locally, Step 4).
 
 Run from the repo root (git bash):
+  docker rm -f fpsl-api-app fpsl-angular-app
   docker build -f Dockerfile.backend  -t fpsl-api:local .
   docker build -f Dockerfile.frontend -t fpsl-angular:local .
-  docker rm -f fpsl-api-app fpsl-angular-app
   docker run -d --name fpsl-api-app     -p 8000:8000 --env-file env/database.env --env-file env/discord.env fpsl-api:local
   docker run -d --name fpsl-angular-app -p 4200:80   fpsl-angular:local
 Then reload http://localhost:4200.
@@ -225,13 +225,12 @@ npm run publish-sprites -- s4
 Notes:
 - s3 is frozen (hand-edited league data); generate refuses to overwrite it.
 - The season the site runs is ACTIVE_SEASON in an env file (default s4); the frontend reads it from
-  GET /season/active at startup. src/app/services/draft-season.ts is only the fallback if the server can't be reached.
+  GET /season/active at startup. src/app/services/season.service.ts falls back to s4 if the server can't be reached.
 - Database schema: scripts/db/schema.sql (migrations in scripts/db/migrations/).
 - Env files live in env/ at the repo root (git-ignored): database.env (KPL_DB_*) and discord.env (Discord settings, SESSION_SECRET).
   src/app/config.py loads both; db_connection.py and scripts/db/load_pokemon.py load database.env.
   Optional values (put them in discord.env):
     ACTIVE_SEASON=s4             season for logins, the draft, schedule and standings
-    DISCORD_BOT_TOKEN=...        bot token for reminder DMs (without it, only the reminder preview works)
 
 
 ========================================
@@ -242,8 +241,6 @@ One-time setup:
    drops the unused Results table, creates Season_Settings, Matchup, Discord_API_Log).
    Then run scripts/db/migrations/004_match_submissions.sql (creates Match_Submission, adds
    Team_Info.tiebreak_rank, moves reports/disputes out of Discord_API_Log).
-2. For reminder DMs: create a Discord bot, invite it to the league server, and set DISCORD_BOT_TOKEN.
-   Coaches must allow DMs from server members.
 
 Starting a new season:
 - Set ACTIVE_SEASON to the new season and restart the backend. Each coach's first login creates their
@@ -254,7 +251,7 @@ During the season (admin buttons on the Schedule and Standings pages; the playof
 - Random draw: run it from the Standings page with the coaches present, or type the numbers into
   Team_Info.tiebreak_rank (lower wins; every tied team needs a different number). The Draw column shows them.
 - Disputes show on the Schedule page: admins see all, coaches see disputes on their own games.
-- Schedule: generate (games per team, games per week), send Discord reminders, review disputes.
+- Schedule: generate (games per team, games per week), review disputes.
 - Playoffs (on the Standings page): generate the bracket (teams, best of for each round, locked or select
   seeding). Until the regular season is over and the seeding is settled, its games show as "projected":
   they follow the standings by themselves and can't be scored. Seeding-select picks open once it's settled.
@@ -265,11 +262,6 @@ End of season:
   python scripts/db/archive_season.py s4            writes scripts/archive/s4.json only
   python scripts/db/archive_season.py s4 --delete   also deletes that season's Matchup, Match_Submission,
                                                     Discord_API_Log and Season_Settings rows (after checking the file)
-
-Backend tests (no database needed):
-  pip install pytest
-  cd src/app
-  python -m pytest League_API/tests
 
 
 ========================================

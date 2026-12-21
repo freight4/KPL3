@@ -154,17 +154,7 @@ export interface ScoreReport {
   games?: GameResult[];
 }
 
-export interface ReminderResult {
-  discord_id: string;
-  team_name: string | null;
-  matches: number;
-  status: 'preview' | 'sent' | 'failed' | 'skipped';
-  message?: string;
-  error?: string;
-  reason?: string;
-}
-
-/** Calls to the league API (src/app/League_API). */
+/** Calls to the Schedule and Standings APIs (Schedule/schedule_api.py, Standings/standings_api.py). */
 @Injectable({
   providedIn: 'root'
 })
@@ -268,16 +258,6 @@ export class LeagueService {
 
   pickOpponent(season: string, opponentSeed: number): Observable<{ next_picker: number | null }> {
     return this.http.post<any>(`${this.api}/playoffs/${season}/pick`, { opponent_seed: opponentSeed }, this.opts);
-  }
-
-  // Discord
-  sendReminders(body: {
-    season?: string;
-    through_week?: number;
-    dry_run?: boolean;
-    force?: boolean;
-  }): Observable<{ season: string; through_week: number | null; results: ReminderResult[] }> {
-    return this.http.post<any>(`${this.api}/discord/remind`, body, this.opts);
   }
 }
 

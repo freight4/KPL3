@@ -121,5 +121,105 @@
   </div>
 }
 
-<!-- The playoff bracket lives on the standings page -->
-<app-playoffs></app-playoffs>
+<!-- Playoff bracket -->
+<h2 class="page-title">Playoffs</h2>
+
+@if (user.isAdmin) {
+  <div class="panel admin-panel">
+    <h3>Playoff bracket</h3>
+    <div class="row">
+      <label>Teams <input type="number" min="2" max="32" [(ngModel)]="players" (ngModelChange)="syncRounds()"></label>
+      <label>
+        Seeding
+        <select [(ngModel)]="seedingMode">
+          <option value="locked">Locked (1 v 4, 2 v 3)</option>
+          <option value="select">Select (top seed picks an opponent)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      @for (name of formRounds; track $index) {
+        <label>{{ name }}: best of
+          <input type="number" min="1" max="9" step="2" [(ngModel)]="bestOf[$index]">
+        </label>
+      }
+    </div>
+    <div class="row">
+      <button class="btn btn-green" [disabled]="busy || anyScored" (click)="generate()">
+        {{ hasBracket ? 'Rebuild bracket' : 'Generate bracket' }}
+      </button>
+      @if (hasBracket) {
+        <button class="btn" [disabled]="busy || anyScored" (click)="reseed()">Reseed from current standings</button>
+      }
+    </div>
+    <p class="muted" style="text-align:center;">
+      Seeds come from the current standings, so you can generate early and reseed as the season goes on.
+      Once a playoff score is in, the bracket can't be rebuilt. Top seeds get byes if the team count isn't 2, 4, 8 or 16.
+    </p>
+    @if (warning) { <div class="error">{{ warning }}</div> }
+    @if (actionError) { <div class="error">{{ actionError }}</div> }
+  </div>
+}
+
+@if (bracketLoading) {
+  <p class="page-title">Loading…</p>
+} @else if (bracketError) {
+  <div class="panel"><div class="error">{{ bracketError }}</div></div>
+} @else if (!hasBracket) {
+  <div class="panel"><p style="text-align:center;">No playoff bracket yet.</p></div>
+} @else {
+  <!-- Seeding select: whose pick is it -->
+  @if (bracket!.picker_seed != null) {
+    <div class="panel">
+      <h3>Seeding select</h3>
+      <p style="text-align:center;">It's <strong>{{ pickerName }}</strong>'s turn to pick a first-round opponent.</p>
+      @if (canPick) {
+        <div class="row">
+          @for (o of pickOptions; track o.seed) {
+            <button class="btn" (click)="pick(o.seed)">({{ o.seed }}) {{ o.team_name }}</button>
+          }
+        </div>
+      }
+      @if (actionError && !user.isAdmin) { <div class="error">{{ actionError }}</div> }
+    </div>
+  }
+
+  <div class="panel">
+    @if (bracket!.projected) {
+      <div class="notice">
+        Projected bracket: it follows the current standings and is set once the regular season is over and the
+        seeding is settled. Scores (and seeding-select picks) open then.
+      </div>
+    }
+    <p class="muted" style="text-align:center;">
+      {{ bracket!.seeding_mode === 'select' ? 'Seeding select' : 'Seeding locked' }}.
+      Click a match to report or view the series.
+    </p>
+    <div class="bracket">
+      @for (r of bracket!.rounds; track r.round) {
+        <div class="bracket-round">
+          <h4>{{ r.name }}<br><span class="muted">Best of {{ r.best_of }}</span></h4>
+          <div class="bracket-matches">
+            @for (m of r.matches; track m.match_id) {
+              <div class="bracket-match" [class.mine]="m.home_id === user.discordId || m.away_id === user.discordId"
+                   (click)="open(m)">
+                <div class="bracket-team" [class.winner]="m.winner_id && m.winner_id === m.home_id">
+                  <span>{{ side(m, 'home') }}</span><span>{{ wins(m, 'home') }}</span>
+                </div>
+                <div class="bracket-team" [class.winner]="m.winner_id && m.winner_id === m.away_id">
+                  <span>{{ side(m, 'away') }}</span><span>{{ wins(m, 'away') }}</span>
+                </div>
+                @if (m.status === 'disputed') { <span class="badge badge-disputed">disputed</span> }
+                @if (m.status === 'projected') { <span class="badge badge-projected">projected</span> }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (selected) {
+  <app-match-dialog [match]="selected" (closed)="onDialogClosed($event)"></app-match-dialog>
+}

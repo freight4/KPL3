@@ -8,7 +8,6 @@ import {
   LeagueService,
   Match,
   PlayoffRound,
-  ReminderResult,
   ScheduleWeek,
   SeasonTeam,
   apiError,
@@ -16,7 +15,7 @@ import {
   winsNeeded,
   refresh
 } from '../services/league.service';
-import { MatchDialogComponent } from '../League/match-dialog/match-dialog.component';
+import { MatchDialogComponent } from './match-dialog.component';
 
 /** One line of the playoff schedule: a single game, or one game of a series. */
 interface PlayoffRow {
@@ -32,16 +31,15 @@ interface PlayoffRow {
 /**
  * Season schedule, by week. Click a game to report or dispute its score.
  * Disputes show to admins (all of them) and to coaches with a dispute on one of their games.
- * Admins also get schedule generation and Discord reminders.
+ * Admins also get schedule generation.
  */
 @Component({
   selector: 'app-schedule',
   standalone: true,
   imports: [CommonModule, FormsModule, MatchDialogComponent],
-  templateUrl: './schedule_builder.component.html',
-  styleUrls: ['../League/league.css']
+  templateUrl: './schedule.component.html'
 })
-export class ScheduleBuilderComponent implements OnInit {
+export class ScheduleComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   season = '';
@@ -69,12 +67,6 @@ export class ScheduleBuilderComponent implements OnInit {
   generateMessage = '';
   generateError = '';
 
-  // Admin: reminders
-  remindWeek: number | null = null;
-  reminderResults: ReminderResult[] = [];
-  reminderError = '';
-  reminding = false;
-
   // Disputes (open and resolved): all for admins, a coach's own matches otherwise
   disputes: Dispute[] = [];
 
@@ -84,9 +76,8 @@ export class ScheduleBuilderComponent implements OnInit {
     public user: UserService
   ) {}
 
-  async ngOnInit() {
+  ngOnInit() {
     this.season = this.seasonService.active;
-    await this.user.ensureLoaded();
     this.load();
     this.loadDisputes();
     if (this.user.isAdmin) {
@@ -101,7 +92,6 @@ export class ScheduleBuilderComponent implements OnInit {
         this.weeks = res.weeks;
         this.playoffRounds = res.playoff_rounds ?? [];
         this.currentWeek = res.current_week;
-        this.remindWeek ??= res.current_week;
         this.loading = false;
       },
       error: err => {
@@ -273,28 +263,6 @@ export class ScheduleBuilderComponent implements OnInit {
       error: err => {
         this.generating = false;
         this.generateError = apiError(err);
-      }
-    });
-  }
-
-  // ---- admin: reminders ----
-
-  remind(dryRun: boolean) {
-    if (!dryRun && !confirm('Send a Discord DM to every coach with open matches?')) return;
-    this.reminding = true;
-    this.reminderError = '';
-    this.league.sendReminders({
-      season: this.season,
-      through_week: this.remindWeek ?? undefined,
-      dry_run: dryRun
-    }).pipe(refresh(this.cdr)).subscribe({
-      next: res => {
-        this.reminding = false;
-        this.reminderResults = res.results;
-      },
-      error: err => {
-        this.reminding = false;
-        this.reminderError = apiError(err);
       }
     });
   }

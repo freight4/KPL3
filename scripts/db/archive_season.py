@@ -20,7 +20,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src" / "app"))
 
-from League_API.standings import compute_standings  # noqa: E402  (pure module, no DB or config needed)
+# Importing the Standings API loads src/app/config.py, so both env files (database.env, discord.env) must exist
+from Standings.standings_api import compute_standings  # noqa: E402
 
 ARCHIVED_TABLES = ["Matchup", "Match_Submission", "Discord_API_Log", "Season_Settings"]
 JSON_COLUMNS = {"games", "payload", "tiebreakers", "playoff_seeds"}

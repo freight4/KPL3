@@ -34,11 +34,6 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:4200")
 # file to switch seasons; it must match a season loaded into the Pokemon table.
 ACTIVE_SEASON = os.getenv("ACTIVE_SEASON", "s4")
 
-# Bot token for reminder DMs. Optional: without it, the reminder endpoint reports that Discord
-# messaging is not configured and everything else still works.
-DISCORD_BOT_TOKEN = os.getenv("DISCORD_BOT_TOKEN")
-
-
 # Validate required variables
 required_variables = {
     "DISCORD_CLIENT_ID": DISCORD_CLIENT_ID,

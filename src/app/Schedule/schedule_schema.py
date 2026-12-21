@@ -1,16 +1,4 @@
-from typing import Annotated, Literal
-
 from pydantic import BaseModel, Field
-
-
-class SettingsUpdate(BaseModel):
-    games_per_team: int | None = Field(default=None, ge=1, le=30)
-    games_per_week: int | None = Field(default=None, ge=1, le=30)
-    playoff_teams: int | None = Field(default=None, ge=2, le=32)
-    playoff_best_of: int | None = Field(default=None, ge=1, le=9)
-    playoff_seeding_mode: Literal["locked", "select"] | None = None
-    tiebreakers: list[str] | None = None
-    locked: bool | None = None
 
 
 class ScheduleGenerateRequest(BaseModel):
@@ -52,26 +40,3 @@ class DisputeRequest(BaseModel):
     proposed_winner_id: str | None = None
     proposed_games: list[GameResult] | None = None
     note: str = Field(min_length=1, max_length=1000)
-
-
-class DrawRequest(BaseModel):
-    discord_ids: list[str]
-
-
-class PlayoffGenerateRequest(BaseModel):
-    season: str
-    players: int = Field(ge=2, le=32)
-    # One number for every round, or one per round, first round first (e.g. [1, 3, 3])
-    best_of: Annotated[int, Field(ge=1, le=9)] | list[Annotated[int, Field(ge=1, le=9)]]
-    seeding_mode: Literal["locked", "select"] = "locked"
-
-
-class PlayoffPickRequest(BaseModel):
-    opponent_seed: int = Field(ge=1)
-
-
-class ReminderRequest(BaseModel):
-    season: str | None = None               # default: active season
-    through_week: int | None = None         # default: current week
-    dry_run: bool = False                   # preview the messages without sending
-    force: bool = False                     # send even if the same reminder was already sent

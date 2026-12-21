@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { DRAFT_SEASON } from './draft-season';
 import { environment } from '../environments/environments';
+
+/** Used only if the server's active season can't be loaded. Must match a season loaded into the Pokemon table. */
+const FALLBACK_SEASON = 's4';
 
 /**
  * The season the site is running, from ACTIVE_SEASON on the server (GET /season/active).
@@ -12,8 +14,7 @@ import { environment } from '../environments/environments';
   providedIn: 'root'
 })
 export class SeasonService {
-  /** Falls back to DRAFT_SEASON if the server cannot be reached. */
-  active = DRAFT_SEASON;
+  active = FALLBACK_SEASON;
 
   constructor(private http: HttpClient) {}
 
@@ -26,7 +27,7 @@ export class SeasonService {
         this.active = res.season;
       }
     } catch {
-      console.warn(`Could not load the active season; using ${DRAFT_SEASON}.`);
+      console.warn(`Could not load the active season; using ${FALLBACK_SEASON}.`);
     }
   }
 }

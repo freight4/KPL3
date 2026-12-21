@@ -2,8 +2,8 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inje
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { UserService } from '../../User/user';
-import { GameResult, LeagueService, Match, ScoreReport, apiError, hasResult, refresh, winsNeeded } from '../../services/league.service';
+import { UserService } from '../User/user';
+import { GameResult, LeagueService, Match, ScoreReport, apiError, hasResult, refresh, winsNeeded } from '../services/league.service';
 
 interface ScoreForm {
   home_score: number | null;
@@ -23,8 +23,7 @@ interface ScoreForm {
   selector: 'app-match-dialog',
   standalone: true,
   imports: [FormsModule, NgTemplateOutlet],
-  templateUrl: './match-dialog.component.html',
-  styleUrls: ['../league.css']
+  templateUrl: './match-dialog.component.html'
 })
 export class MatchDialogComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);

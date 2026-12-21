@@ -30,7 +30,7 @@ Outside this folder:
 | --- | --- |
 | `src/app/Pokemon_API/pokemon_api.py` | `GET /pokemon?season=s4`, which the app's `PokedexService` calls |
 | `public/sprite_folder/sprites/` | The sprites the app serves, written by `publish-sprites` |
-| `src/app/services/draft-season.ts` | The season the app shows |
+| `src/app/services/season.service.ts` | The season the app shows (from `ACTIVE_SEASON` on the server, `s4` if it can't be reached) |
 
 ## Workflow
 

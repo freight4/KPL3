@@ -99,31 +99,6 @@
     @if (generateError) { <div class="error">{{ generateError }}</div> }
   </div>
 
-  <div class="panel admin-panel">
-    <h3>Discord reminders</h3>
-    <div class="row">
-      <label>Open matches through week <input type="number" min="1" [(ngModel)]="remindWeek"></label>
-      <button class="btn" [disabled]="reminding" (click)="remind(true)">Preview</button>
-      <button class="btn btn-green" [disabled]="reminding" (click)="remind(false)">Send DMs</button>
-    </div>
-    @if (reminderError) { <div class="error">{{ reminderError }}</div> }
-    @if (reminderResults.length) {
-      <table class="league-table">
-        <thead><tr><th>Team</th><th>Matches</th><th>Status</th><th>Message / error</th></tr></thead>
-        <tbody>
-          @for (r of reminderResults; track r.discord_id) {
-            <tr>
-              <td>{{ r.team_name }}</td>
-              <td>{{ r.matches }}</td>
-              <td>{{ r.status }}</td>
-              <td style="text-align:left; white-space:pre-wrap;">{{ r.message || r.error || r.reason }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  </div>
-
 }
 
 <!-- Filters -->

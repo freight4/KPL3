@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, DestroyRef, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { PokedexService } from '../services/pokedex.service';
@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { TeamService } from './Team/team.service';
 import { UserService } from '../User/user';
 import { interval, Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-draft',
@@ -21,11 +22,12 @@ export class DraftComponent implements OnInit, OnDestroy {
   teams: Team[] = [];
 
   private draftPollingSubscription?: Subscription;
-
+  private destroyRef = inject(DestroyRef);
   constructor(
     private teamService: TeamService,
     private pokedexService: PokedexService,
-    public userService: UserService
+    public userService: UserService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -33,52 +35,54 @@ export class DraftComponent implements OnInit, OnDestroy {
   // Establish WebSocket connection
   this.teamService.connectToDraft();
 
-  // Listen for live draft updates
-  this.teamService.draftUpdates$.subscribe(update => {
+  // Listen for live updates
+  this.teamService.draftUpdates$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(update => {
 
-    if (
-      update.action === 'pokemon_drafted' ||
-      update.action === 'pokemon_removed'
-    ) {
-      console.log('Draft updated:', update);
-      this.loadDraftedTeams();
-    }
+      console.log('WebSocket update received:', update);
 
-  });
+      switch (update.action) {
 
-  // Load teams
+        case 'pokemon_drafted':
+        case 'pokemon_removed':
+          console.log('Draft updated:', update);
+          this.loadDraftedTeams();
+          break;
+
+      }
+
+    });
+
+  // Initial team loading
   this.loadTeams();
 
   // Load complete Pokedex
   this.pokedexService.loadPokedex().subscribe({
+
     next: (pokedex) => {
 
       this.pokemonPool = pokedex.pokemons;
       this.loading = false;
 
-      console.log(`✅ Loaded ${this.pokemonPool.length} Pokemon for draft`);
+      console.log(`Loaded ${this.pokemonPool.length} Pokemon for draft`);
 
       // Load existing drafted Pokemon after Pokedex is available
       this.loadDraftedTeams();
 
-      // Start polling every 10 seconds
-      this.draftPollingSubscription = interval(10000).subscribe(() => {
-        console.log('🔄 Refreshing drafted Pokemon...');
-        this.loadDraftedTeams();
-      });
-
     },
+
     error: (err) => {
-      console.error('❌ Error loading Pokemon:', err);
+      console.error('Error loading Pokemon:', err);
       this.error = err.message || 'Failed to load Pokemon data';
       this.loading = false;
     }
+
   });
 
-}
+  }
 
 ngOnDestroy(): void {
-  this.draftPollingSubscription?.unsubscribe();
   this.teamService.disconnectFromDraft();
 
   console.log('Stopped draft polling and disconnected WebSocket.');
@@ -264,7 +268,7 @@ ngOnDestroy(): void {
   console.log('Pokemon pool size:', this.pokemonPool.length);
 
   this.teamService.getDraftedTeams().subscribe({
-
+    
     next: (response) => {
 
       console.log('\n========== API RESPONSE ==========');
@@ -278,49 +282,34 @@ ngOnDestroy(): void {
         return;
       }
 
-      this.teams.forEach(team => {
+      this.teams = this.teams.map(team => {
 
-        console.log(`\n========== PROCESSING TEAM: ${team.name} ==========`);
-
-        // Retrieve drafted Pokemon for this team
         const draftedPokemon = response.teams[team.name] || [];
 
-        console.log('API data for this team:', response.teams[team.name]);
-        console.log('Drafted Pokemon array:', draftedPokemon);
-        console.log('Drafted Pokemon count:', draftedPokemon.length);
+        const updatedPokemon = draftedPokemon
+        .map((poke: any): Pokemon | undefined => {
 
-        // Match database Pokemon against the frontend Pokedex
-        team.pokemon = draftedPokemon
-          .map((poke: any): Pokemon | undefined => {
+        return this.pokemonPool.find(
+        (p: Pokemon) => p.id === poke.pokemon_id
+        );
 
-            console.log('\nMatching Pokemon:');
-            console.log('Database Pokemon ID:', poke.pokemon_id);
-            console.log('Database Pokemon Name:', poke.pokemon_Name);
+        })
+        .filter(
+        (p: Pokemon | undefined): p is Pokemon =>
+        p !== undefined
+        );
 
-            // Match on id (dex number + forme), so Megas and other formes don't collide with their base
-            const matchedPokemon = this.pokemonPool.find(
-              (p: Pokemon) => p.id === poke.pokemon_id
-            );
+        return {
+        ...team,
+          pokemon: updatedPokemon
+        };
 
-            if (!matchedPokemon) {
-              console.warn(
-                `WARNING: No Pokemon found in Pokedex for id ${poke.pokemon_id}`
-              );
-            } else {
-              console.log('Successfully matched Pokemon:', matchedPokemon.name);
-            }
+        });
 
-            return matchedPokemon;
-          })
-          .filter(
-            (p: Pokemon | undefined): p is Pokemon =>
-              p !== undefined
-          );
+// Explicitly notify Angular that the component needs updating
+      this.cdr.markForCheck();
 
-        console.log(`Final Pokemon assigned to ${team.name}:`, team.pokemon);
-        console.log(`Final Pokemon count: ${team.pokemon.length}`);
-
-      });
+      console.log('Updated teams:', this.teams);
 
       console.log('\n========== FINAL TEAM RESULTS ==========');
       console.log(this.teams);
@@ -338,7 +327,7 @@ ngOnDestroy(): void {
       console.error('=====================================\n');
 
     }
-
+    
   });
 
 }

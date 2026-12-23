@@ -156,7 +156,7 @@ async def delete_draft_pick(
         # Check user's role in Team_Info
         cursor.execute(
             """
-            SELECT role
+            SELECT role, team_name
             FROM Team_Info
             WHERE discord_id = %s AND draft_season = %s
             """,
@@ -177,16 +177,27 @@ async def delete_draft_pick(
                 detail="Guests cannot remove Pokémon"
             )
 
-        # Delete draft pick into Team table
+        # Delete draft pick from Team table
         cursor.execute(
             """
             DELETE FROM Team
-            WHERE discord_id = %s AND draft_season = %s AND pokemon_id = %s
+            WHERE discord_id = %s
+            AND draft_season = %s
+            AND pokemon_id = %s
             """,
             (discord_id, pick.draft_season, pick.pokemon_id)
         )
 
         connection.commit()
+
+        # Broadcast deletion to connected browsers
+        await manager.broadcast({
+            "action": "pokemon_removed",
+            "discord_id": discord_id,
+            "team_name": db_user["team_name"],
+            "draft_season": pick.draft_season,
+            "pokemon_id": pick.pokemon_id
+        })
 
         return {
             "success": True,
@@ -203,7 +214,6 @@ async def delete_draft_pick(
     finally:
         cursor.close()
         connection.close()
-
 
         ###########
 def retreive_team_info(season):

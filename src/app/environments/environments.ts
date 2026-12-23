@@ -4,3 +4,4 @@ export const environment = {
   apiUrl: 'http://localhost:8000',
   UIUrl: 'http://localhost:4200'
 };
+

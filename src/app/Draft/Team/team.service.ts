@@ -22,11 +22,13 @@ export class TeamService {
 
   //private apiUrl = 'http://localhost:8000';
   private apiUrl = environment.apiUrl;
-  private socket!: WebSocket;
+  private socket: WebSocket | null = null;
 
   // Emits incoming draft updates to Angular components
   private draftUpdatesSubject = new Subject<DraftUpdate>();
-
+  private reconnectAttempts = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private shouldReconnect = false;
   draftUpdates$ = this.draftUpdatesSubject.asObservable();
 
   constructor(private http: HttpClient, private season: SeasonService) {}
@@ -72,103 +74,108 @@ export class TeamService {
 
 connectToDraft(): void {
 
-  console.log('\n========== WEBSOCKET CONNECTION ==========');
+  console.log('Connecting to FastAPI WebSocket...');
 
-  // Prevent duplicate connections
+  this.shouldReconnect = true;
+
   if (
     this.socket &&
     (this.socket.readyState === WebSocket.OPEN ||
      this.socket.readyState === WebSocket.CONNECTING)
   ) {
-    console.log('⚠️ WebSocket already connected or connecting.');
-    console.log('Current readyState:', this.socket.readyState);
+    console.log('WebSocket already connected or connecting.');
     return;
   }
 
-  console.log('Connecting to FastAPI WebSocket...');
+  const wsUrl = `${this.apiUrl.replace(/^http/, 'ws')}/ws/draft`;
 
-  this.socket = new WebSocket(
-  `${this.apiUrl.replace(/^http/, 'ws')}/ws/draft`
-  );
+  const socket = new WebSocket(wsUrl);
+  this.socket = socket;
 
-  // Connection established
-  this.socket.onopen = () => {
+  socket.onopen = () => {
 
-  
     console.log('🟢 WebSocket successfully connected!');
-    console.log('WebSocket URL:', this.socket.url);
-    console.log('Ready State:', this.socket.readyState);
+    console.log('WebSocket URL:', this.socket?.url);
+
+    this.reconnectAttempts = 0;
+
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
 
   };
 
-  // Receive updates from FastAPI
-  this.socket.onmessage = (event) => {
-
-    console.log('\n========== WEBSOCKET MESSAGE ==========');
-    console.log('Raw message received:', event.data);
+  socket.onmessage = (event) => {
 
     try {
 
       const data: DraftUpdate = JSON.parse(event.data);
 
-      console.log('Parsed update:', data);
-      console.log('Action:', data.action);
-      console.log('Team:', data.team_name);
-      console.log('Pokemon ID:', data.pokemon_id);
-      console.log('Discord ID:', data.discord_id);
+      console.log('WebSocket update received:', data);
 
-      // Send update to Draft component
       this.draftUpdatesSubject.next(data);
-
-      console.log('Update successfully passed to Draft component.');
 
     } catch (error) {
 
-      console.error('❌ Failed to parse WebSocket message:', error);
+      console.error('Failed to parse WebSocket message:', error);
 
     }
 
-    console.log('=======================================\n');
-
   };
 
-  // Connection error
-  this.socket.onerror = (error) => {
-
-    console.error('🔴 WebSocket connection error:', error);
-    console.error('Ready State:', this.socket.readyState);
-
+  socket.onerror = (error) => {
+    console.error('WebSocket connection error:', error);
   };
 
-  // Connection closed
-  this.socket.onclose = (event) => {
+  socket.onclose = (event) => {
 
-    console.log('🔴 WebSocket disconnected.');
-    console.log('Close Code:', event.code);
-    console.log('Close Reason:', event.reason);
-    console.log('Clean Disconnect:', event.wasClean);
+    console.log('WebSocket disconnected:', event.code, event.reason);
+
+    if (this.socket === socket && this.shouldReconnect) {
+      this.scheduleReconnect();
+    }
 
   };
 
 }
 
+private scheduleReconnect(): void {
 
-// =====================================
-// CLOSE WEBSOCKET CONNECTION
-// =====================================
+  if (!this.shouldReconnect || this.reconnectTimer) {
+    return;
+  }
+
+  this.reconnectAttempts++;
+
+  const delay = Math.min(
+    1000 * Math.pow(2, this.reconnectAttempts - 1),
+    30000
+  );
+
+  console.log(`Reconnecting in ${delay / 1000} seconds...`);
+
+  this.reconnectTimer = setTimeout(() => {
+
+    this.reconnectTimer = null;
+    this.connectToDraft();
+
+  }, delay);
+
+}
 
 disconnectFromDraft(): void {
 
+  this.shouldReconnect = false;
+
+  if (this.reconnectTimer) {
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
+  }
+
   if (this.socket) {
-
-    console.log('Closing WebSocket connection...');
-
     this.socket.close();
-
-  } else {
-
-    console.log('No active WebSocket connection to close.');
-
+    this.socket = null;
   }
 
 }

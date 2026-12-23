@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, DestroyRef, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, DestroyRef, inject, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { PokedexService } from '../services/pokedex.service';
@@ -27,7 +27,8 @@ export class DraftComponent implements OnInit, OnDestroy {
     private teamService: TeamService,
     private pokedexService: PokedexService,
     public userService: UserService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
@@ -37,22 +38,27 @@ export class DraftComponent implements OnInit, OnDestroy {
 
   // Listen for live updates
   this.teamService.draftUpdates$
-    .pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe(update => {
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe(update => {
 
-      console.log('WebSocket update received:', update);
+    console.log('WebSocket update received:', update);
+    console.log('Inside Angular zone:', NgZone.isInAngularZone());
 
-      switch (update.action) {
+    switch (update.action) {
 
-        case 'pokemon_drafted':
-        case 'pokemon_removed':
-          console.log('Draft updated:', update);
+      case 'pokemon_drafted':
+      case 'pokemon_removed':
+
+        this.ngZone.run(() => {
+          console.log('Refreshing draft inside Angular zone');
           this.loadDraftedTeams();
-          break;
+        });
 
-      }
+        break;
 
-    });
+    }
+
+  });
 
   // Initial team loading
   this.loadTeams();
@@ -305,9 +311,12 @@ ngOnDestroy(): void {
         };
 
         });
+        console.log('Updated teams:', this.teams);
+        console.log('Rendered teams:', this.teamsInDraftOrder);
+        this.cdr.detectChanges();
 
 // Explicitly notify Angular that the component needs updating
-      this.cdr.markForCheck();
+      
 
       console.log('Updated teams:', this.teams);
 

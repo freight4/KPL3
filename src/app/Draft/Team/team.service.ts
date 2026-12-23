@@ -2,10 +2,38 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
-import { Pokemon } from '../../classes/Pokemon';
-import { Team } from './team.model';
+import { OnTheClock, SeasonState } from '../../Free_Agency/free-agency.service';
 import { SeasonService } from '../../services/season.service';
 import { environment } from '../../environments/environments';
+
+export interface BoardPick {
+  pick_number: number;
+  round: number;
+  team_id: number;
+  team_name: string | null;
+  /** The Pokemon originally drafted in this slot. */
+  drafted_pokemon_id: string | null;
+  /** The Pokemon in this slot now, after swaps and trades. */
+  current_pokemon_id: string | null;
+  swapped: boolean;
+  picked_at: string | null;
+}
+
+export interface BoardTeam {
+  team_id: number;
+  team_name: string | null;
+  discord_id: string;
+  role: string;
+  roster: string[];
+}
+
+export interface DraftBoard extends SeasonState {
+  season: string;
+  on_the_clock: OnTheClock | null;
+  draft_order: { team_id: number; team_name: string | null }[];
+  picks: BoardPick[];
+  teams: BoardTeam[];
+}
 
 export interface DraftUpdate {
   action: 'pokemon_drafted' | 'pokemon_removed';
@@ -35,35 +63,58 @@ export class TeamService {
   // REST API CALLS
   // =====================================
 
-  getTeams(): Observable<{ teams: { name: string }[] }> {
-    return this.http.get<{ teams: { name: string }[] }>(
-      `${this.apiUrl}/teams`,
+  /** The draft order, every pick slot (current after swaps and trades), whose turn it is, and each roster. */
+  getBoard(): Observable<DraftBoard> {
+    return this.http.get<DraftBoard>(
+      `${this.apiUrl}/draft/board?season=${this.season.active}`,
       { withCredentials: true }
     );
   }
 
-  saveDraftPick(pokemonId: string): Observable<any> {
+  /** Admin: save the round-1 order (allowed until the draft starts). */
+  setDraftOrder(teamIds: number[]): Observable<DraftBoard> {
+    return this.http.post<DraftBoard>(
+      `${this.apiUrl}/draft/order`,
+      { season: this.season.active, team_ids: teamIds },
+      { withCredentials: true }
+    );
+  }
+
+  /** Pick for the team on the clock. teamId: admins only. */
+  saveDraftPick(pokemonId: string, teamId?: number | null): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/draft/pick`,
-      { pokemon_id: pokemonId, draft_season: this.season.active },
+      { pokemon_id: pokemonId, draft_season: this.season.active, team_id: teamId ?? null },
       { withCredentials: true }
     );
   }
 
-  deleteDraftPick(pokemonId: string): Observable<any> {
-    return this.http.post(
-      `${this.apiUrl}/draft/delete_pick`,
-      { pokemon_id: pokemonId, draft_season: this.season.active },
+  /** Admin: open picking now (needs a saved order). */
+  startDraft(): Observable<DraftBoard> {
+    return this.http.post<DraftBoard>(
+      `${this.apiUrl}/draft/start`,
+      { season: this.season.active },
       { withCredentials: true }
     );
   }
 
-  getDraftedTeams(): Observable<any> {
-  return this.http.get(
-    `${this.apiUrl}/draft/teams?season=${this.season.active}`,
-    { withCredentials: true }
-  );
-}
+  /** Admin: delete the season's rosters, roster changes and trades, and clear the draft order. */
+  resetDraft(confirm: string): Observable<DraftBoard & { deleted: Record<string, number> }> {
+    return this.http.post<DraftBoard & { deleted: Record<string, number> }>(
+      `${this.apiUrl}/draft/reset`,
+      { season: this.season.active, confirm },
+      { withCredentials: true }
+    );
+  }
+
+  /** Admin: take back the most recent pick. */
+  undoLastPick(): Observable<DraftBoard> {
+    return this.http.post<DraftBoard>(
+      `${this.apiUrl}/draft/undo`,
+      { season: this.season.active },
+      { withCredentials: true }
+    );
+  }
 
 
  // =====================================

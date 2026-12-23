@@ -1,0 +1,85 @@
+<div class="panel">
+  <h3>Trades</h3>
+  @if (notice) { <div class="notice">{{ notice }}</div> }
+  @if (error) { <div class="error">{{ error }}</div> }
+
+  <!-- Propose -->
+  @if (phase === 'free_agency') {
+    <div class="row">
+      <label>
+        Trade with
+        <select [(ngModel)]="partnerId" (ngModelChange)="choosePartner()">
+          <option [ngValue]="null">Choose a team</option>
+          @for (t of partners; track t.team_id) { <option [ngValue]="t.team_id">{{ t.team_name || t.discord_name }}</option> }
+        </select>
+      </label>
+    </div>
+    @if (partner) {
+      <div class="row" style="align-items:flex-start;">
+        <table class="league-table" style="width:auto;">
+          <thead><tr><th colspan="2">{{ myTeam?.team_name }} gives ({{ sum(give) }} pts)</th></tr></thead>
+          <tbody>
+            @for (p of roster(myTeam); track p.id) {
+              <tr>
+                <td><input type="checkbox" [checked]="give.has(p.id)" (change)="toggle(give, p.id)"></td>
+                <td style="text-align:left;">{{ p.name }} ({{ points[p.id] }})</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <table class="league-table" style="width:auto;">
+          <thead><tr><th colspan="2">{{ partner.team_name }} gives ({{ sum(take) }} pts)</th></tr></thead>
+          <tbody>
+            @for (p of roster(partner); track p.id) {
+              <tr>
+                <td><input type="checkbox" [checked]="take.has(p.id)" (change)="toggle(take, p.id)"></td>
+                <td style="text-align:left;">{{ p.name }} ({{ points[p.id] }})</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (give.size !== take.size) {
+        <p class="muted" style="text-align:center;">Each side must give the same number of Pokémon.</p>
+      }
+      <div class="row">
+        <button class="btn btn-green" (click)="propose()" [disabled]="!canPropose || busy">Propose trade</button>
+      </div>
+    }
+  } @else {
+    <p class="muted" style="text-align:center;">Trades open after the draft.</p>
+  }
+
+  <!-- Pending and recent -->
+  @if (trades.length) {
+    <table class="league-table" style="margin-top:12px;">
+      <thead><tr><th>From</th><th>Gives</th><th>To</th><th>Gives</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (t of trades; track t.trade_id) {
+          <tr [class.mine]="t.status === 'pending' && incoming(t)">
+            <td>{{ t.proposer_team }}</td>
+            <td>@for (id of t.proposer_gives; track id) { <div>{{ name(id) }}</div> }</td>
+            <td>{{ t.recipient_team }}</td>
+            <td>@for (id of t.recipient_gives; track id) { <div>{{ name(id) }}</div> }</td>
+            <td>
+              <span class="badge"
+                    [class.badge-pending]="t.status === 'pending'"
+                    [class.badge-final]="t.status === 'accepted'"
+                    [class.badge-scheduled]="t.status === 'rejected' || t.status === 'cancelled'"
+                    [class.badge-disputed]="t.status === 'invalidated'">{{ t.status }}</span>
+            </td>
+            <td>
+              @if (t.status === 'pending' && incoming(t)) {
+                <button class="btn btn-small btn-green" (click)="resolve(t, 'accept')" [disabled]="busy">Accept</button>
+                <button class="btn btn-small btn-red" (click)="resolve(t, 'reject')" [disabled]="busy">Reject</button>
+              }
+              @if (t.status === 'pending' && outgoing(t)) {
+                <button class="btn btn-small btn-gray" (click)="resolve(t, 'cancel')" [disabled]="busy">Cancel</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

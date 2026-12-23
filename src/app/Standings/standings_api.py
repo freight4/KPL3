@@ -12,7 +12,7 @@ import json
 import math
 import random
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -346,6 +346,45 @@ def best_of_by_round(best_of: int | list[int], teams: int) -> list[int]:
     return list(best_of)
 
 
+def week_dates(start: date | str | None, week: int) -> dict:
+    """Date range of regular-season week N: 7 days from start + 7 * (N - 1). TBD (None) until the start is set."""
+    if not start:
+        return {"start": None, "end": None}
+    if isinstance(start, str):
+        start = date.fromisoformat(start)
+    first = start + timedelta(days=7 * (week - 1))
+    return {"start": first.isoformat(), "end": (first + timedelta(days=6)).isoformat()}
+
+
+def playoff_dates(settings: dict, rounds: int, regular_weeks: int) -> list[dict]:
+    """Date range of each playoff round, first round first: {start, end, default}.
+
+    A round the admin has set uses those dates. Otherwise rounds 1 and 2 (unless that round is the final) default
+    to the week after the regular season, and every other round is TBD (start and end None) until it's set.
+    """
+    stored = settings.get("playoff_round_dates") or []
+    after = week_dates(settings.get("season_start_date"), regular_weeks + 1) if regular_weeks else None
+    out = []
+    for r in range(rounds):
+        chosen = stored[r] if r < len(stored) else None
+        if chosen and (chosen.get("start") or chosen.get("end")):
+            out.append({"start": chosen.get("start"), "end": chosen.get("end"), "default": False})
+        elif r < 2 and r < rounds - 1 and after and after["start"]:
+            out.append({**after, "default": True})
+        else:
+            out.append({"start": None, "end": None, "default": False})
+    return out
+
+
+def regular_week_count(cursor, season: str) -> int:
+    cursor.execute(
+        "SELECT MAX(week) AS weeks FROM Matchup WHERE draft_season = %s AND stage = 'regular'",
+        (season,)
+    )
+    row = cursor.fetchone()
+    return (row["weeks"] or 0) if row else 0
+
+
 def build_bracket(seeded_ids: list[str], mode: str = "locked") -> list[Slot]:
     """All slots of the bracket. seeded_ids[0] is seed 1.
 
@@ -481,7 +520,9 @@ def serialize(row: dict) -> dict:
     for key, value in row.items():
         if isinstance(value, datetime):
             value = value.isoformat()
-        elif key in ("games", "payload", "tiebreakers", "playoff_seeds", "playoff_best_of_rounds"):
+        elif isinstance(value, date):
+            value = value.isoformat()
+        elif key in ("games", "payload", "tiebreakers", "playoff_seeds", "playoff_best_of_rounds", "playoff_round_dates"):
             value = _json(value)
         out[key] = value
     return out
@@ -520,9 +561,11 @@ def get_settings(cursor, season: str) -> dict:
             "draft_season": season,
             "games_per_team": None,
             "games_per_week": None,
+            "season_start_date": None,
             "playoff_teams": None,
             "playoff_best_of": 3,
             "playoff_best_of_rounds": None,
+            "playoff_round_dates": None,
             "playoff_seeding_mode": "locked",
             "playoff_seeds": None,
             "tiebreakers": list(DEFAULT_TIEBREAKERS),
@@ -541,15 +584,17 @@ def upsert_settings(cursor, season: str, **fields) -> None:
     cursor.execute(
         """
         INSERT INTO Season_Settings
-            (draft_season, games_per_team, games_per_week, playoff_teams, playoff_best_of,
-             playoff_best_of_rounds, playoff_seeding_mode, playoff_seeds, tiebreakers, locked)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            (draft_season, games_per_team, games_per_week, season_start_date, playoff_teams, playoff_best_of,
+             playoff_best_of_rounds, playoff_round_dates, playoff_seeding_mode, playoff_seeds, tiebreakers, locked)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON DUPLICATE KEY UPDATE
             games_per_team = VALUES(games_per_team),
             games_per_week = VALUES(games_per_week),
+            season_start_date = VALUES(season_start_date),
             playoff_teams = VALUES(playoff_teams),
             playoff_best_of = VALUES(playoff_best_of),
             playoff_best_of_rounds = VALUES(playoff_best_of_rounds),
+            playoff_round_dates = VALUES(playoff_round_dates),
             playoff_seeding_mode = VALUES(playoff_seeding_mode),
             playoff_seeds = VALUES(playoff_seeds),
             tiebreakers = VALUES(tiebreakers),
@@ -559,9 +604,11 @@ def upsert_settings(cursor, season: str, **fields) -> None:
             season,
             merged["games_per_team"] or 0,
             merged["games_per_week"] or 0,
+            merged["season_start_date"],
             merged["playoff_teams"],
             merged["playoff_best_of"],
             json.dumps(merged["playoff_best_of_rounds"]) if merged["playoff_best_of_rounds"] is not None else None,
+            json.dumps(merged["playoff_round_dates"]) if merged["playoff_round_dates"] is not None else None,
             merged["playoff_seeding_mode"],
             json.dumps(merged["playoff_seeds"]) if merged["playoff_seeds"] is not None else None,
             json.dumps(merged["tiebreakers"]),
@@ -756,7 +803,13 @@ def update_settings(season: str, body: SettingsUpdate, request: Request):
         rule_fields = body.model_dump(exclude={"locked"}, exclude_none=True)
         if current["locked"] and body.locked is not False and "tiebreakers" in rule_fields:
             raise HTTPException(409, "The season's rules are locked. Unlock them first to change the tiebreakers.")
-        upsert_settings(cursor, season, **body.model_dump(exclude_none=True))
+        if body.playoff_round_dates is not None:
+            for r in body.playoff_round_dates:
+                if r and r.start and r.end and r.end < r.start:
+                    raise HTTPException(400, "A playoff round can't end before it starts.")
+        upsert_settings(cursor, season, **body.model_dump(mode="json", exclude_none=True))
+        if "season_start_date" in body.model_fields_set and body.season_start_date is None:
+            cursor.execute("UPDATE Season_Settings SET season_start_date = NULL WHERE draft_season = %s", (season,))
         connection.commit()
         return get_settings(cursor, season)
     except Exception:
@@ -1156,6 +1209,7 @@ def get_bracket(season: str):
         names = team_names(cursor, season)
         matches = present_matches(cursor, season, get_matches(cursor, season, "playoff"))
         projected = bracket_projected(cursor, season)
+        regular_weeks = regular_week_count(cursor, season)
     finally:
         cursor.close()
         connection.close()
@@ -1179,6 +1233,11 @@ def get_bracket(season: str):
     teams = settings["playoff_teams"] or len(seeds)
     names_by_round = round_names(teams) if teams >= 2 else []
     best_of_rounds = settings["playoff_best_of_rounds"] or [settings["playoff_best_of"]] * len(names_by_round)
+    dates = playoff_dates(settings, len(names_by_round), regular_weeks)
+
+    def round_dates(r):
+        return dates[r - 1] if r <= len(dates) else {"start": None, "end": None, "default": False}
+
     return {
         "season": season,
         "seeding_mode": settings["playoff_seeding_mode"],
@@ -1197,7 +1256,12 @@ def get_bracket(season: str):
                 "name": names_by_round[r - 1] if r <= len(names_by_round) else f"Round {r}",
                 "best_of": rounds[r][0]["best_of"],
                 "matches": rounds[r],
+                **round_dates(r),
             }
             for r in sorted(rounds)
+        ],
+        # Every round's dates, for the admin form (rounds exist here before any games do)
+        "round_dates": [
+            {"round": i + 1, "name": name, **round_dates(i + 1)} for i, name in enumerate(names_by_round)
         ],
     }

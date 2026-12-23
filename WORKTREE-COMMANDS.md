@@ -1,5 +1,9 @@
 # KPL3 worktree cheat sheet
 
+Shell: blocks marked `bash` are for **Git Bash** (forward slashes, `~` = `C:\Users\Kyle`).
+Blocks marked `powershell` are PowerShell-only (robocopy). In Git Bash a backslash is an
+escape character, so `..\KPL3-feature` becomes `..KPL3-feature`: always use `/`.
+
 ## File structure (one shared .git, two working folders)
 
 ```
@@ -7,7 +11,7 @@ GitHub/                       <- NOT a repo. Never run git here ("not a git repo
 ├── KPL3-main/                <- branch main_4
 │   ├── .git/                 <- the ONE real repository (history, branches, stashes)
 │   └── ...project files
-├── KPL3-feature/             <- branch showdown_api_2
+├── KPL3-feature/             <- permanent; holds whichever feature branch is current
 │   ├── .git                  <- a one-line FILE pointing at KPL3-main/.git/worktrees/...
 │   └── ...project files
 ├── KPL3-WORKTREE-COMMANDS.md <- this file
@@ -17,7 +21,7 @@ GitHub/                       <- NOT a repo. Never run git here ("not a git repo
 | Folder         | Branch           | Purpose                              |
 |----------------|------------------|--------------------------------------|
 | `KPL3-main`    | `main_4`         | Home of the repo; tracks origin/main_4 |
-| `KPL3-feature` | `showdown_api_2` | Feature work, built on top of main_4 |
+| `KPL3-feature` | current feature branch | Permanent folder for feature work; the branch changes after each merged PR |
 
 - `KPL3-main` is the repo's home: don't delete it while the feature worktree exists.
 - `KPL3-feature` has no history of its own; it's a second set of working files.
@@ -62,22 +66,22 @@ Quick check that it's healthy: `git worktree list` should show both folders.
 `KPL3-feature/.git` should be a small file, not a folder.
 
 ## See what you have
-```powershell
+```bash
 git worktree list                      # all worktrees + their branches (run from either folder)
 git status -sb                         # branch + ahead/behind + dirty files
 git branch -vv                         # local branches and their upstreams
 ```
 
 ## Pull a new PR into main, then into the feature branch
-```powershell
+```bash
 # 1. Update main_4 (from KPL3-main)
-cd C:\Users\Kyle\Documents\GitHub\KPL3-main
+cd ~/Documents/GitHub/KPL3-main
 git fetch origin
 git log --oneline main_4..origin/main_4      # preview what's coming
 git merge --ff-only origin/main_4            # (or: git pull --ff-only)
 
 # 2. Bring the feature branch up to date (from KPL3-feature)
-cd C:\Users\Kyle\Documents\GitHub\KPL3-feature
+cd ~/Documents/GitHub/KPL3-feature
 git status                                   # commit or stash your work first
 git merge main_4                             # fast-forwards if you have no commits of
                                              # your own, otherwise makes a merge commit
@@ -112,7 +116,7 @@ showdown_api_2:            E---F---M---G   <- M = merge, then keep developing
 - See only your feature's changes: `git diff main_4...showdown_api_2` (three dots).
 
 ## Compare main vs. feature
-```powershell
+```bash
 git diff main_4..showdown_api_2 --stat       # files changed on the feature
 git diff main_4...showdown_api_2             # only the feature's own changes (since merge-base)
 git log --oneline main_4..showdown_api_2     # commits only on the feature
@@ -123,19 +127,19 @@ Or just open both folders side by side in VS Code and run each dev server on a
 different port: `ng serve --port 4200` (main) / `ng serve --port 4201` (feature).
 
 ## Create / remove worktrees
-```powershell
+```bash
 # from KPL3-main
-git worktree add ..\KPL3-feature showdown_api_2          # existing branch
-git worktree add -b new_branch ..\KPL3-new main_4        # new branch off main_4
-git worktree remove ..\KPL3-feature                      # delete folder (refuses if dirty; --force overrides)
+git worktree add ../KPL3-feature showdown_api_2          # existing branch
+git worktree add -b new_branch ../KPL3-new main_4        # new branch off main_4
+git worktree remove ../KPL3-feature                      # delete folder (refuses if dirty; --force overrides)
 git worktree prune                                       # clean up records of folders deleted by hand
-git worktree move ..\KPL3-feature ..\KPL3-elsewhere
+git worktree move ../KPL3-feature ../KPL3-elsewhere
 ```
 
 ## First-time setup of a new worktree
 node_modules is not shared. Either:
-```powershell
-cd ..\KPL3-feature
+```bash
+cd ../KPL3-feature
 npm ci                                                   # clean install from lockfile
 ```
 or move/copy an existing node_modules in if package-lock.json is identical.
@@ -160,8 +164,8 @@ it). Until then, don't `git add -A` blindly after an `npm install`: check `git s
 ### The `env/` folder (backend secrets)
 The backend's env files live in `env/` at the repo root, outside `src/app`, and the
 whole folder is gitignored (`/env/`), so a new worktree starts without it. Copy it over:
-```powershell
-Copy-Item -Recurse C:\Users\Kyle\Documents\GitHub\KPL3-main\env C:\Users\Kyle\Documents\GitHub\KPL3-feature\env
+```bash
+cp -r ~/Documents/GitHub/KPL3-main/env ~/Documents/GitHub/KPL3-feature/env
 ```
 | File | Holds | Read by |
 |------|-------|---------|
@@ -175,8 +179,8 @@ Until `KPL3-main` has this branch merged, its env files are still in the old spo
 ## Push the feature / open a PR (against main_4)
 
 ### 1. Check what goes in, then push
-```powershell
-cd C:\Users\Kyle\Documents\GitHub\KPL3-feature
+```bash
+cd ~/Documents/GitHub/KPL3-feature
 git status -sb                           # nothing important left uncommitted or untracked
 git log --oneline main_4..showdown_api_2 # the commits the PR will contain
 git push -u origin showdown_api_2        # -u only the first time; later just: git push
@@ -193,7 +197,7 @@ Never commit `env/` (it is gitignored) or `__pycache__` / `.pyc` files.
 5. Click Create pull request. To change the description later: "..." on it -> Edit.
 
 With `gh` installed it is one command:
-```powershell
+```bash
 gh pr create --base main_4 --head showdown_api_2 --title "..." --body-file pr.md
 ```
 
@@ -217,30 +221,29 @@ This PR moves Pokemon data out of static JSON and into MySQL, and keys everythin
 **To run after merging:** no database migrations are needed, because they were already run on the shared database. Only move your own env files into env/ (database.env and discord.env).
 ```
 
-## After the feature PR is merged
-```powershell
-cd KPL3-main
-git fetch origin; git merge --ff-only origin/main_4
-git worktree remove ..\KPL3-feature
-git branch -d showdown_api_2                             # -D if squash-merged
-git push origin --delete showdown_api_2                  # optional
-```
+## After the feature PR is merged: keep KPL3-feature, start the next branch
+`KPL3-feature` is permanent: never remove it. After each merge, only the branch checked out
+in it changes. Git will not delete a branch that is checked out, so switch first.
+```bash
+# 1. Bring main_4 up to date (from KPL3-main)
+cd ~/Documents/GitHub/KPL3-main
+git fetch origin --prune && git merge --ff-only origin/main_4
 
-## After a PR merges: keep this worktree, start a new branch, delete the old one
-The worktree stays; only the branch checked out in it changes. Git will not delete a branch
-that is checked out, so move the worktree to a new branch first.
-```powershell
-cd C:\Users\Kyle\Documents\GitHub\KPL3-feature
-git fetch origin --prune                       # --prune drops stale origin/<old-branch> references
-git switch -c <new-branch-name> origin/main_4  # new branch off the merged main_4; leaves the old branch
+# 2. Move the feature folder to a new branch, then delete the old one (from KPL3-feature)
+cd ~/Documents/GitHub/KPL3-feature
+git status -sb                                 # anything uncommitted? see the stash note below
+git switch -c <new-branch> origin/main_4       # new branch off the merged main_4
 git branch -d <old-branch>                     # -D if the PR was squash/rebase-merged
 git push origin --delete <old-branch>          # optional: or click "Delete branch" on the merged PR
+git worktree list                              # check: KPL3-feature now shows [<new-branch>]
 ```
 - Branch from `origin/main_4`, not `main_4`: `main_4` is checked out in `KPL3-main`, and git
   allows a branch in only one worktree at a time.
 - Do not switch before the PR merges, or the new branch starts without the PR's changes.
-- Uncommitted edits you want to keep: `git stash push -m "msg" -- <file>` before switching,
-  `git stash pop` after.
+- `git status` only checks the folder you run it in: run it in `KPL3-feature`, not `KPL3-main`.
+- Uncommitted edits you want to keep: `git stash push -u -m "<msg>"` before switching,
+  `git stash pop` after (add `-- <file>` to stash just one file). The stash list is shared by
+  all worktrees, so you can also `git stash pop` in `KPL3-main` to move the edits there.
 - Files that were tracked on the old branch but are gitignored on `main_4` (e.g. `node_modules/`)
   stay on disk after the switch. If a folder looks broken, rebuild it (see the table above).
 
@@ -269,7 +272,8 @@ git diff --diff-filter=D --name-only HEAD origin/main_4    # files the move will
 git ls-files -ci --exclude-standard                        # tracked files that are also ignored (risky: should be empty on main_4)
 ```
 If the list contains `node_modules/` (any branch from before the cleanup PR, #11, still tracks it),
-copy those folders out first, move, then copy them back:
+copy those folders out first, move, then copy them back (PowerShell, because robocopy's `/E`-style
+flags get mangled into paths by Git Bash):
 ```powershell
 $bk = "C:\Users\Kyle\kpl3-backup"
 robocopy node_modules         "$bk\node_modules"         /E /NFL /NDL /NJH /NJS

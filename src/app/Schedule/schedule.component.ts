@@ -9,8 +9,8 @@ import {
   Match,
   PlayoffRound,
   ScheduleWeek,
-  SeasonTeam,
   apiError,
+  formatRange,
   hasResult,
   winsNeeded,
   refresh
@@ -30,8 +30,8 @@ interface PlayoffRow {
 
 /**
  * Season schedule, by week. Click a game to report or dispute its score.
- * Disputes show to admins (all of them) and to coaches with a dispute on one of their games.
- * Admins also get schedule generation.
+ * Disputes show to coaches with a dispute on one of their games. Admin controls (schedule generation, setting
+ * scores, every dispute) are on the Admin page, so admins see this page as a coach does.
  */
 @Component({
   selector: 'app-schedule',
@@ -58,14 +58,7 @@ export class ScheduleComponent implements OnInit {
 
   selected: Match | null = null;
 
-  // Admin: generate
-  seasonTeams: SeasonTeam[] = [];
-  included = new Set<string>();
-  gamesPerTeam = 7;
-  gamesPerWeek = 2;
-  generating = false;
-  generateMessage = '';
-  generateError = '';
+  readonly formatRange = formatRange;
 
   // Disputes (open and resolved): all for admins, a coach's own matches otherwise
   disputes: Dispute[] = [];
@@ -80,9 +73,6 @@ export class ScheduleComponent implements OnInit {
     this.season = this.seasonService.active;
     this.load();
     this.loadDisputes();
-    if (this.user.isAdmin) {
-      this.loadAdmin();
-    }
   }
 
   load() {
@@ -107,21 +97,11 @@ export class ScheduleComponent implements OnInit {
     }
   }
 
-  loadAdmin() {
-    this.league.getSeasonTeams(this.season).pipe(refresh(this.cdr)).subscribe(res => {
-      this.seasonTeams = res.teams;
-      this.included = new Set(res.teams.map(t => t.discord_id));
-    });
-    this.league.getSettings(this.season).pipe(refresh(this.cdr)).subscribe(s => {
-      if (s.games_per_team) this.gamesPerTeam = s.games_per_team;
-      if (s.games_per_week) this.gamesPerWeek = s.games_per_week;
-    });
-  }
-
   loadDisputes() {
     if (!this.user.discordId) return;
     this.league.getDisputes(this.season).pipe(refresh(this.cdr)).subscribe({
-      next: res => this.disputes = res.disputes,
+      // Admins get every dispute from the API; this page shows only the user's own (all are on the Admin page)
+      next: res => this.disputes = res.disputes.filter(d => this.isMine(d.match) || d.discord_id === this.user.discordId),
       error: () => this.disputes = []
     });
   }
@@ -144,7 +124,7 @@ export class ScheduleComponent implements OnInit {
     return this.weeks
       .filter(w => this.weekFilter === '' || (this.weekFilter !== 'playoffs' && w.week === +this.weekFilter))
       .map(w => ({
-        week: w.week,
+        ...w,
         games: team ? w.games.filter(g => g.home_id === team || g.away_id === team) : w.games
       }))
       .filter(w => w.games.length);
@@ -210,8 +190,8 @@ export class ScheduleComponent implements OnInit {
     return g.stage === 'playoff' && seed ? `(${seed}) ${name}` : name;
   }
 
-  isMine(g: Match): boolean {
-    return !!this.user.discordId && (g.home_id === this.user.discordId || g.away_id === this.user.discordId);
+  isMine(g: Match | null): boolean {
+    return !!g && !!this.user.discordId && (g.home_id === this.user.discordId || g.away_id === this.user.discordId);
   }
 
   score(g: Match): string {
@@ -230,41 +210,6 @@ export class ScheduleComponent implements OnInit {
       this.load();
       this.loadDisputes();
     }
-  }
-
-  // ---- admin: generate ----
-
-  toggleTeam(id: string, on: boolean) {
-    if (on) this.included.add(id); else this.included.delete(id);
-  }
-
-  generate(force = false) {
-    const hasScores = this.weeks.some(w => w.games.some(hasResult));
-    const warning = hasScores
-      ? 'This schedule already has scores. Generating a new one DELETES them. Continue?'
-      : this.weeks.length ? 'Replace the current schedule?' : null;
-    if (warning && !confirm(warning)) return;
-
-    this.generating = true;
-    this.generateMessage = '';
-    this.generateError = '';
-    this.league.generateSchedule({
-      season: this.season,
-      games_per_team: +this.gamesPerTeam,
-      games_per_week: +this.gamesPerWeek,
-      team_ids: [...this.included],
-      force: force || hasScores
-    }).pipe(refresh(this.cdr)).subscribe({
-      next: res => {
-        this.generating = false;
-        this.generateMessage = `Created ${res.games} games over ${res.weeks} weeks for ${res.teams} teams.`;
-        this.load();
-      },
-      error: err => {
-        this.generating = false;
-        this.generateError = apiError(err);
-      }
-    });
   }
 
   // ---- CSV ----

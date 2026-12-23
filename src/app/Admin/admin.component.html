@@ -1,0 +1,388 @@
+<h2 class="page-title">Season {{ season }} Admin</h2>
+
+@if (!user.isAdmin) {
+  <div class="panel"><p style="text-align:center;">This page is for league admins.</p></div>
+} @else {
+
+  <!-- ============================================================================================ -->
+  <!-- Roster rules -->
+  @if (rules && faSettings && league) {
+    <div class="panel admin-panel">
+      <h3>Roster rules</h3>
+      @if (league.locked) {
+        <p style="text-align:center;">The rules are locked for the season (dates can still change).</p>
+      }
+      <div class="row">
+        <label>Roster size <input type="number" min="1" [(ngModel)]="rules.max_roster_size" [disabled]="league.locked"></label>
+        <label>Point cap <input type="number" min="0" [(ngModel)]="rules.roster_points" placeholder="none" [disabled]="league.locked"></label>
+        <label>
+          Points column
+          <select [(ngModel)]="rules.cost_field" [disabled]="league.locked">
+            @for (c of faSettings.cost_fields; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </label>
+        <label>
+          Captain type
+          <select [(ngModel)]="rules.captain_type" [disabled]="league.locked">
+            <option [ngValue]="null">(none)</option>
+            @for (c of faSettings.captain_types; track c) { <option [ngValue]="c">{{ c }}</option> }
+          </select>
+        </label>
+        <label>Min captains <input type="number" min="0" [(ngModel)]="rules.min_captains" [disabled]="league.locked"></label>
+      </div>
+      <div class="row">
+        <label>Grace days after the draft <input type="number" min="0" [(ngModel)]="rules.fa_grace_days" [disabled]="league.locked"></label>
+        <label>Edits after the grace period <input type="number" min="0" [(ngModel)]="rules.max_roster_edits" placeholder="no limit" [disabled]="league.locked"></label>
+      </div>
+      <h4 style="text-align:center;">Tier limits</h4>
+      @for (lim of rules.tier_limits; track $index; let i = $index) {
+        <div class="row" style="margin-bottom:4px;">
+          <label>Tiers (comma separated) <input type="text" [(ngModel)]="lim.tiers" placeholder="OU, (OU), UUBL" [disabled]="league.locked"></label>
+          <label>At most <input type="number" min="0" [(ngModel)]="lim.max" [disabled]="league.locked"></label>
+          <button class="btn btn-small btn-gray" (click)="removeTierLimit(i)" [disabled]="league.locked">Remove</button>
+        </div>
+      }
+      <div class="row">
+        <button class="btn btn-small" (click)="addTierLimit()" [disabled]="league.locked">Add tier limit</button>
+      </div>
+      <div class="row">
+        @if (league.locked) {
+          <button class="btn btn-gray" [disabled]="busy" (click)="setLocked(false)">Unlock rules</button>
+        } @else {
+          <button class="btn btn-green" [disabled]="busy" (click)="saveRules()">Save roster rules</button>
+          <button class="btn btn-red" [disabled]="busy" (click)="setLocked(true)">Lock rules for the season</button>
+        }
+      </div>
+      <p class="muted" style="text-align:center;">
+        Every pick, swap and trade is checked against these on the server. Each swapped or traded pair uses one edit
+        for every team involved, once the grace period is over. Locking also locks the tiebreaker order.
+      </p>
+      @if (notice['rules']) { <div class="notice">{{ notice['rules'] }}</div> }
+      @if (error['rules']) { <div class="error">{{ error['rules'] }}</div> }
+    </div>
+
+    <!-- ========================================================================================== -->
+    <!-- Dates -->
+    <div class="panel admin-panel">
+      <h3>Season dates</h3>
+      <div class="row">
+        <label>Draft scheduled start (your local time) <input type="datetime-local" [(ngModel)]="dates.draft_scheduled_start"></label>
+        <label>Draft scheduled end (your local time) <input type="datetime-local" [(ngModel)]="dates.draft_scheduled_end"></label>
+      </div>
+      <div class="row">
+        <label>Week 1 starts <input type="date" [(ngModel)]="dates.season_start_date"></label>
+        <label>Final rosters (lock after) <input type="date" [(ngModel)]="dates.roster_lock_date"></label>
+      </div>
+      <p class="muted" style="text-align:center;">
+        The scheduled draft times are what coaches see in advance. The draft officially starts when an admin presses
+        Start draft on the Draft tab, and ends with the last pick (free agency opens then). Each week is 7 days from the week 1 start; a game played outside its week can still be
+        reported. Anything empty shows as TBD.
+      </p>
+      @if (roundDates.length) {
+        <h4 style="text-align:center;">Playoff rounds</h4>
+        <table class="league-table" style="max-width:640px; margin:0 auto 10px;">
+          <thead><tr><th>Round</th><th>Starts</th><th>Ends</th><th>If empty</th></tr></thead>
+          <tbody>
+            @for (r of roundDates; track r.round) {
+              <tr>
+                <td>{{ r.name }}</td>
+                <td><input type="date" [(ngModel)]="r.start"></td>
+                <td><input type="date" [(ngModel)]="r.end"></td>
+                <td>{{ r.fallback }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="muted" style="text-align:center;">
+          An empty round uses its default: rounds 1 and 2 (not the final) default to the week after the regular season;
+          other rounds show TBD.
+        </p>
+      } @else {
+        <p class="muted" style="text-align:center;">Playoff round dates can be set once the bracket exists (Playoffs, below).</p>
+      }
+      <div class="row"><button class="btn btn-green" [disabled]="busy" (click)="saveDates()">Save dates</button></div>
+      @if (notice['dates']) { <div class="notice">{{ notice['dates'] }}</div> }
+      @if (error['dates']) { <div class="error">{{ error['dates'] }}</div> }
+    </div>
+  }
+
+  <!-- ============================================================================================ -->
+  <!-- Draft -->
+  @if (board) {
+    <div class="panel admin-panel">
+      <h3>Draft</h3>
+      <div class="row">
+        <span class="badge badge-scheduled">{{ phaseLabels[board.phase] }}</span>
+        <span>Started: <strong>{{ faSettings?.draft_started_at ? formatDateTime(faSettings?.draft_started_at) : 'not yet' }}</strong></span>
+        @if (faSettings?.draft_ended_at) { <span>· Ended: <strong>{{ formatDateTime(faSettings?.draft_ended_at) }}</strong></span> }
+        @if (board.phase === 'draft' && board.on_the_clock) {
+          <span>· Pick {{ board.on_the_clock.pick_number }} of {{ board.total_picks }}: <strong>{{ board.on_the_clock.team_name }}</strong></span>
+        }
+        @if (board.picks_made) { <span>· {{ board.picks_made }} picks made</span> }
+      </div>
+
+      @if (canSetOrder) {
+        <h4 style="text-align:center;">Teams in the draft</h4>
+        <div class="row">
+          @for (t of draftTeams; track t.team_id) {
+            <label style="flex-direction:row; align-items:center;">
+              <input type="checkbox" [checked]="inOrder(t.team_id)" (change)="toggleOrderTeam(t, $any($event.target).checked)">
+              {{ t.team_name }}
+            </label>
+          }
+        </div>
+        <h4 style="text-align:center;">Round 1 order</h4>
+        <table class="league-table" style="max-width:480px; margin:0 auto 10px;">
+          <thead><tr><th>Pick</th><th>Team</th><th></th></tr></thead>
+          <tbody>
+            @for (t of orderPreview; track t.team_id; let i = $index) {
+              <tr>
+                <td>{{ i + 1 }}</td>
+                <td>{{ t.team_name }}</td>
+                <td>
+                  <button class="btn btn-small btn-gray" (click)="moveTeam(i, -1)" [disabled]="i === 0">▲</button>
+                  <button class="btn btn-small btn-gray" (click)="moveTeam(i, 1)" [disabled]="i === orderPreview.length - 1">▼</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="row">
+          <button class="btn" (click)="shuffleOrder()" [disabled]="busy || orderPreview.length < 2">Randomize order</button>
+          <button class="btn btn-green" (click)="saveOrder()" [disabled]="busy || orderPreview.length < 2 || !orderDirty && !!board.draft_order.length">
+            Save order
+          </button>
+          @if (orderDirty) { <button class="btn btn-gray" (click)="discardOrder()" [disabled]="busy">Discard changes</button> }
+        </div>
+        <p class="muted" style="text-align:center;">
+          @if (orderDirty) { Not saved yet. }
+          @else if (board.draft_order.length) { Order saved. }
+          @else { No order saved yet. }
+          Randomize as often as you like and save. Picking opens when an admin presses Start draft on the Draft tab;
+          the order is fixed from then on.
+        </p>
+      } @else if (board.phase === 'pre_draft') {
+        <p style="text-align:center;">
+          This season already has {{ board.picks_made }} picks on record without an open draft. Reset the draft
+          (below) to set an order and draft from scratch.
+        </p>
+      } @else {
+        <p class="muted" style="text-align:center;">
+          The draft has started, so the order is fixed:
+          @for (t of board.draft_order; track t.team_id; let last = $last) { {{ t.team_name }}@if (!last) { → } }
+        </p>
+      }
+
+      @if (board.picks_made > 0 && board.draft_order.length) {
+        <div class="row">
+          <button class="btn btn-gray" (click)="undoLastPick()" [disabled]="busy">Undo last pick</button>
+        </div>
+      }
+      @if (notice['draft']) { <div class="notice">{{ notice['draft'] }}</div> }
+      @if (error['draft']) { <div class="error">{{ error['draft'] }}</div> }
+
+      <h4 style="text-align:center;">Reset the draft</h4>
+      <p class="muted" style="text-align:center;">
+        Deletes every roster, roster change and trade of {{ season }} and clears the draft order and end, so the
+        draft can run again (its official start and end are cleared too). Roster rules and scheduled dates stay.
+      </p>
+      <div class="row">
+        <label>Type <strong>{{ season }}</strong> to confirm <input type="text" [(ngModel)]="resetConfirm"></label>
+        <button class="btn btn-red" (click)="resetDraft()" [disabled]="busy || resetConfirm !== season">Reset draft</button>
+      </div>
+      @if (notice['reset']) { <div class="notice">{{ notice['reset'] }}</div> }
+      @if (error['reset']) { <div class="error">{{ error['reset'] }}</div> }
+    </div>
+  }
+
+  <!-- ============================================================================================ -->
+  <!-- Schedule -->
+  <div class="panel admin-panel">
+    <h3>Schedule</h3>
+    <div class="row">
+      <label>Games per team <input type="number" min="1" [(ngModel)]="gamesPerTeam"></label>
+      <label>Games per week <input type="number" min="1" [(ngModel)]="gamesPerWeek"></label>
+    </div>
+    <h4 style="text-align:center;">Teams in the schedule</h4>
+    <div class="row">
+      @for (t of seasonTeams; track t.discord_id) {
+        <label style="flex-direction:row; align-items:center;">
+          <input type="checkbox" [checked]="included.has(t.discord_id)"
+                 (change)="toggleScheduleTeam(t.discord_id, $any($event.target).checked)">
+          {{ t.team_name }} <span class="muted">({{ t.picks }} picks)</span>
+        </label>
+      }
+    </div>
+    <p class="muted" style="text-align:center;">
+      {{ included.size }} teams. Each pair plays at most once; {{ included.size - 2 }} games is not allowed
+      (teams that miss each other would have identical schedules).
+    </p>
+    <div class="row">
+      <button class="btn btn-green" [disabled]="busy || included.size < 2" (click)="generateSchedule()">
+        {{ weeks.length ? 'Regenerate schedule' : 'Generate schedule' }}
+      </button>
+    </div>
+    @if (notice['schedule']) { <div class="notice">{{ notice['schedule'] }}</div> }
+    @if (error['schedule']) { <div class="error">{{ error['schedule'] }}</div> }
+  </div>
+
+  <!-- ============================================================================================ -->
+  <!-- Scores and disputes -->
+  <div class="panel admin-panel">
+    <h3>Scores and disputes</h3>
+    @if (disputes.length) {
+      <h4 style="text-align:center;">Disputes ({{ openDisputes }} open)</h4>
+      <table class="league-table">
+        <thead>
+          <tr><th>Match</th><th>Raised by</th><th>Current score</th><th>Proposed</th><th>Note</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (d of disputes; track d.submission_id) {
+            <tr class="clickable" (click)="open(d.match)">
+              <td>@if (d.match) { {{ matchLabel(d.match) }} } @else { (match removed) }</td>
+              <td>{{ d.raised_by_team }}</td>
+              <td>@if (d.match) { {{ score(d.match) }} } @else { – }</td>
+              <td>
+                @if (d.games?.length) {
+                  @for (g of d.games; track $index) { <div>{{ g.home_score }} – {{ g.away_score }}</div> }
+                } @else if (d.home_score !== null) {
+                  {{ d.home_score }} – {{ d.away_score }}
+                } @else { – }
+              </td>
+              <td style="text-align:left;">{{ d.note }}</td>
+              <td>
+                @if (d.status === 'open') { <span class="badge badge-pending">Open</span> }
+                @else {
+                  <span class="badge badge-final">Resolved</span>
+                  @if (d.resolved_by_name) { <div style="font-size:11px;">by {{ d.resolved_by_name }}</div> }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted" style="text-align:center;">No disputes.</p>
+    }
+
+    <h4 style="text-align:center;">Set or fix a score</h4>
+    @if (weeks.length || playoffRounds.length) {
+      <div class="row">
+        <label>
+          Show
+          <select [(ngModel)]="matchFilter">
+            <option value="">All matches</option>
+            @for (w of weekNumbers; track w) { <option [ngValue]="w">Week {{ w }}</option> }
+            @if (playoffRounds.length) { <option value="playoffs">Playoffs</option> }
+          </select>
+        </label>
+      </div>
+      <table class="league-table">
+        <thead><tr><th>Match</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (m of filteredMatches; track m.match_id) {
+            <tr class="clickable" (click)="open(m)">
+              <td style="text-align:left;">{{ matchLabel(m) }}</td>
+              <td>{{ score(m) }}</td>
+              <td>{{ m.status }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="muted" style="text-align:center;">Click a match to report, correct or clear its score. Saving resolves its open disputes.</p>
+    } @else {
+      <p class="muted" style="text-align:center;">No schedule yet.</p>
+    }
+    @if (error['scores']) { <div class="error">{{ error['scores'] }}</div> }
+  </div>
+
+  <!-- ============================================================================================ -->
+  <!-- Tiebreakers and random draws -->
+  @if (league) {
+    <div class="panel admin-panel">
+      <h3>Tiebreakers</h3>
+      @if (league.locked) {
+        <p style="text-align:center;">
+          @for (t of league.tiebreakers; track t; let last = $last) { {{ $index + 1 }}. {{ label(t) }}@if (!last) { &nbsp;→&nbsp; } }
+        </p>
+        <p class="muted" style="text-align:center;">The rules are locked (Roster rules, above).</p>
+      } @else {
+        @for (t of editing; track t; let i = $index) {
+          <div class="row" style="margin-bottom:4px;">
+            <span style="min-width:220px;">{{ i + 1 }}. {{ label(t) }}</span>
+            <button class="btn btn-small" [disabled]="i < 2" (click)="moveTiebreaker(i, -1)">↑</button>
+            <button class="btn btn-small" [disabled]="i === 0 || i === editing.length - 1" (click)="moveTiebreaker(i, 1)">↓</button>
+            <button class="btn btn-small btn-gray" [disabled]="i === 0" (click)="removeTiebreaker(i)">Remove</button>
+          </div>
+        }
+        @if (unusedTiebreakers.length) {
+          <div class="row">
+            @for (t of unusedTiebreakers; track t) { <button class="btn btn-small" (click)="addTiebreaker(t)">Add {{ label(t) }}</button> }
+          </div>
+        }
+        <div class="row"><button class="btn btn-green" [disabled]="busy" (click)="saveTiebreakers()">Save order</button></div>
+        <p class="muted" style="text-align:center;">Win % is always first. Set and lock this before the draft so it appears in the league rules.</p>
+      }
+      @if (notice['tiebreakers']) { <div class="notice">{{ notice['tiebreakers'] }}</div> }
+      @if (error['tiebreakers']) { <div class="error">{{ error['tiebreakers'] }}</div> }
+
+      <h4 style="text-align:center;">Random draws</h4>
+      @for (g of pendingGroups; track $index) {
+        <div class="row">
+          <span>{{ g.length }} teams tied: {{ groupNames(g) }}</span>
+          <button class="btn btn-red" [disabled]="busy" (click)="runDraw(g)">Run draw</button>
+        </div>
+      } @empty {
+        <p class="muted" style="text-align:center;">No ties are waiting for a draw.</p>
+      }
+      @if (hasDrawRanks) {
+        <div class="row"><button class="btn btn-gray" [disabled]="busy" (click)="clearDraw()">Clear all draw results</button></div>
+      }
+      <p class="muted" style="text-align:center;">
+        A draw numbers the tied teams after the highest draw number already used (stored in Team_Info.tiebreak_rank).
+      </p>
+      @if (notice['draws']) { <div class="notice">{{ notice['draws'] }}</div> }
+      @if (error['draws']) { <div class="error">{{ error['draws'] }}</div> }
+    </div>
+  }
+
+  <!-- ============================================================================================ -->
+  <!-- Playoffs -->
+  <div class="panel admin-panel">
+    <h3>Playoffs</h3>
+    <div class="row">
+      <label>Teams <input type="number" min="2" max="32" [(ngModel)]="players" (ngModelChange)="syncRounds()"></label>
+      <label>
+        Seeding
+        <select [(ngModel)]="seedingMode">
+          <option value="locked">Locked (1 v 4, 2 v 3)</option>
+          <option value="select">Select (top seed picks an opponent)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      @for (name of formRounds; track $index) {
+        <label>{{ name }}: best of <input type="number" min="1" max="9" step="2" [(ngModel)]="bestOf[$index]"></label>
+      }
+    </div>
+    <div class="row">
+      <button class="btn btn-green" [disabled]="busy || anyPlayoffScored" (click)="generateBracket()">
+        {{ hasBracket ? 'Rebuild bracket' : 'Generate bracket' }}
+      </button>
+      @if (hasBracket) {
+        <button class="btn" [disabled]="busy || anyPlayoffScored" (click)="reseed()">Reseed from current standings</button>
+      }
+    </div>
+    <p class="muted" style="text-align:center;">
+      Seeds come from the current standings, so you can generate early and reseed as the season goes on.
+      Once a playoff score is in, the bracket can't be rebuilt. Top seeds get byes if the team count isn't 2, 4, 8 or 16.
+      Round dates are under Season dates.
+    </p>
+    @if (notice['playoffs']) { <div class="notice">{{ notice['playoffs'] }}</div> }
+    @if (error['playoffs']) { <div class="error">{{ error['playoffs'] }}</div> }
+  </div>
+
+  @if (selected) {
+    <app-match-dialog [match]="selected" [adminMode]="true" (closed)="onDialogClosed($event)"></app-match-dialog>
+  }
+}

@@ -1,0 +1,12 @@
+/* Draft page only: the snake board */
+
+.draft-board td {
+  min-width: 110px;
+  vertical-align: top;
+  font-size: 12px;
+}
+
+.draft-board td.on-clock {
+  background-color: #f1c40f;
+  outline: 3px solid #e67e22;
+}

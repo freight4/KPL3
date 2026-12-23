@@ -1,528 +1,324 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { PokedexService } from '../services/pokedex.service';
-import { Team } from './Team/team.model';
-import { Pokemon } from '../classes/Pokemon'; 
 import { FormsModule } from '@angular/forms';
-import { TeamService } from './Team/team.service';
-import { UserService } from '../User/user';
 import { interval, Subscription } from 'rxjs';
+import { PokedexService } from '../services/pokedex.service';
+import { SeasonService } from '../services/season.service';
+import { Pokemon } from '../classes/Pokemon';
+import { TeamService, DraftBoard, BoardPick, BoardTeam } from './Team/team.service';
+import { UserService } from '../User/user';
+import { apiError, formatDateTime, refresh } from '../services/league.service';
+import { expandedTiers, filterTier, getTiers } from '../services/pokemon-search';
+import {
+  FaSettings,
+  FreeAgencyService,
+  PHASE_LABELS,
+  pokemonPoints,
+  rosterProblems
+} from '../Free_Agency/free-agency.service';
 
+/**
+ * The draft: the snake board (every pick slot, whose turn it is, and the Pokemon in each slot now, after swaps and
+ * trades), then the search to pick from. The team on the clock swaps earlier picks on the Free Agents tab.
+ * Turns, rules and the board all come from the server (Draft/draft_api.py, transactions.py).
+ * Everyone sees the draft's scheduled and official times and the Start draft button; only an admin can press it.
+ * Admins can also pick or swap for whichever team is on the clock. The draft order, undo and reset are on the
+ * Admin page.
+ */
 @Component({
   selector: 'app-draft',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './draft.component.html'
+  templateUrl: './draft.component.html',
+  styleUrl: './draft.component.css'
 })
-
 export class DraftComponent implements OnInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private pollSubscription?: Subscription;
+  private updatesSubscription?: Subscription;
 
-  teams: Team[] = [];
+  pokemonPool: Pokemon[] = [];
+  private byId = new Map<string, Pokemon>();
+  board: DraftBoard | null = null;
+  settings: FaSettings | null = null;
 
-  private draftPollingSubscription?: Subscription;
+  loading = true;
+  error: string | null = null;
+  actionError = '';
+  notice = '';
+  busy = false;
+
+  // Search
+  searchTerm = '';
+  tierExpanded: Record<string, boolean> = {};
+
+  readonly phaseLabels = PHASE_LABELS;
+  readonly formatDateTime = formatDateTime;
 
   constructor(
     private teamService: TeamService,
+    private faService: FreeAgencyService,
     private pokedexService: PokedexService,
+    private seasonService: SeasonService,
     public userService: UserService
   ) {}
 
   ngOnInit(): void {
+    // Live updates over the existing WebSocket, plus polling until the board is pushed by socket
+    this.teamService.connectToDraft();
+    this.updatesSubscription = this.teamService.draftUpdates$.subscribe(() => this.loadBoard());
 
-  // Establish WebSocket connection
-  this.teamService.connectToDraft();
+    this.loadSettings();
 
-  // Listen for live draft updates
-  this.teamService.draftUpdates$.subscribe(update => {
-
-    if (
-      update.action === 'pokemon_drafted' ||
-      update.action === 'pokemon_removed'
-    ) {
-      console.log('Draft updated:', update);
-      this.loadDraftedTeams();
-    }
-
-  });
-
-  // Load teams
-  this.loadTeams();
-
-  // Load complete Pokedex
-  this.pokedexService.loadPokedex().subscribe({
-    next: (pokedex) => {
-
-      this.pokemonPool = pokedex.pokemons;
-      this.loading = false;
-
-      console.log(`✅ Loaded ${this.pokemonPool.length} Pokemon for draft`);
-
-      // Load existing drafted Pokemon after Pokedex is available
-      this.loadDraftedTeams();
-
-      // Start polling every 10 seconds
-      this.draftPollingSubscription = interval(10000).subscribe(() => {
-        console.log('🔄 Refreshing drafted Pokemon...');
-        this.loadDraftedTeams();
-      });
-
-    },
-    error: (err) => {
-      console.error('❌ Error loading Pokemon:', err);
-      this.error = err.message || 'Failed to load Pokemon data';
-      this.loading = false;
-    }
-  });
-
-}
-
-ngOnDestroy(): void {
-  this.draftPollingSubscription?.unsubscribe();
-  this.teamService.disconnectFromDraft();
-
-  console.log('Stopped draft polling and disconnected WebSocket.');
-}
-  
-  loadTeams(): void {
-    this.teamService.getTeams().subscribe({
-      next: (response) => {
-        this.teams = response.teams.map(team => ({
-          name: team.name,
-          pokemon: [],
-          expanded: false
-        }));
+    this.pokedexService.loadPokedex().pipe(refresh(this.cdr)).subscribe({
+      next: pokedex => {
+        this.pokemonPool = pokedex.pokemons;
+        this.byId = new Map(this.pokemonPool.map(p => [p.id, p]));
+        this.loading = false;
+        this.loadBoard();
+        this.pollSubscription = interval(10000).subscribe(() => this.loadBoard());
       },
-      error: (error) => {
-        console.error('Error retrieving teams:', error);
+      error: err => {
+        this.error = err.message || 'Failed to load Pokemon data';
+        this.loading = false;
       }
     });
   }
-  
-  tierOrder: string[] = [
-    'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU',
-    'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'
-  ];
 
-  pokemonPool: Pokemon[] = [];
-  loading = true;
-  error: string | null = null;
-
-  // Accordion state
-  tierExpanded: { [tier: string]: boolean } = {};
-
-
-  toggleTier(tier: string) {
-    this.tierExpanded[tier] = !this.tierExpanded[tier];
+  ngOnDestroy(): void {
+    this.pollSubscription?.unsubscribe();
+    this.updatesSubscription?.unsubscribe();
+    this.teamService.disconnectFromDraft();
   }
 
-  removePokemon(team: Team, pokemon: Pokemon) {
-    this.teamService.deleteDraftPick(pokemon.id).subscribe({
-    next: () => {
-      team.pokemon = team.pokemon.filter(
-        p => p.id !== pokemon.id
-      );
-    },
-    error: (err) => {
-      console.error('Error deleting Pokémon:', err);
-      }
+  get season(): string {
+    return this.seasonService.active;
+  }
+
+  loadSettings(): void {
+    this.faService.getSettings(this.season).pipe(refresh(this.cdr)).subscribe({
+      next: s => {
+        this.settings = s;
+      },
+      error: err => this.actionError = apiError(err)
     });
   }
-  
-  filterPokemonByName(pokemon: Pokemon[]): Pokemon[] {
-    if (!this.searchTerm) return pokemon;
-    const term = this.searchTerm.toLowerCase();
-    return pokemon.filter(p => p.name.toLowerCase().includes(term));
+
+  loadBoard(): void {
+    this.teamService.getBoard().pipe(refresh(this.cdr)).subscribe({
+      next: board => this.setBoard(board),
+      error: err => this.actionError = apiError(err)
+    });
   }
 
-  draftPokemon(team: Team, p: Pokemon) {
-    // Rule: max 8 Pokémon per team
-    if (team.pokemon.length >= 8) {
-      alert(`Each team can have a maximum of 8 Pokémon.`);
-      return;
+  private setBoard(board: DraftBoard): void {
+    const phaseChanged = this.board?.phase !== board.phase;
+    this.board = board;
+    if (phaseChanged) {
+      // Draft end changes the phase: reload the rules (draft_ended_at, grace period)
+      this.loadSettings();
     }
+  }
 
-    // Prevent duplicates
-    if (this.isDrafted(p)) return;
+  // ------------------------------------------------------------------------------------------------
+  // Whose turn, and what the user may do
 
-    // Rule: max 2 OU/UUBL Pokémon per team
-    if (['OU', 'UUBL'].includes(p.tier)) {
-      const count = team.pokemon.filter(poke => ['OU', 'UUBL'].includes(poke.tier)).length;
-      if (count >= 2) {
-        alert(`Each team can have a maximum of 2 Pokémon from OU or UUBL tiers.`);
-        return;
+  get myTeam(): BoardTeam | null {
+    return this.board?.teams.find(t => t.discord_id === this.userService.discordId) ?? null;
+  }
+
+  get clockTeam(): BoardTeam | null {
+    const clock = this.board?.on_the_clock;
+    return clock ? this.board!.teams.find(t => t.team_id === clock.team_id) ?? null : null;
+  }
+
+  get isMyTurn(): boolean {
+    return !!this.clockTeam && this.clockTeam.team_id === this.myTeam?.team_id;
+  }
+
+  /** The user picks for the team on the clock: their own, or any team if they're an admin. */
+  get canAct(): boolean {
+    return this.board?.phase === 'draft' && !!this.clockTeam && (this.isMyTurn || this.userService.isAdmin);
+  }
+
+  /** An admin acting for the team on the clock, which isn't their own. */
+  get actingForOther(): boolean {
+    return this.canAct && !this.isMyTurn;
+  }
+
+  // ------------------------------------------------------------------------------------------------
+  // Start draft: shown to everyone, pressed by an admin
+
+  get canStart(): boolean {
+    return !!this.board && this.board.phase === 'pre_draft' && !!this.board.draft_order.length
+      && this.board.picks_made === 0;
+  }
+
+  startDraft(): void {
+    if (!this.userService.isAdmin || !this.canStart || this.busy) return;
+    if (!confirm('Start the draft now? Picking opens and the draft order is fixed.')) return;
+    this.busy = true;
+    this.teamService.startDraft().pipe(refresh(this.cdr)).subscribe({
+      next: board => {
+        this.busy = false;
+        this.actionError = '';
+        this.notice = 'The draft has started.';
+        this.setBoard(board);
+        this.loadSettings();
+      },
+      error: err => {
+        this.busy = false;
+        this.actionError = apiError(err);
       }
-    }
-
-    // Add Pokémon to the team
-    team.pokemon.push(p);
-  }
-
-  getTotalCost(team: Team): number {
-    // Use the Pokemon class's cost getter
-    return team.pokemon.reduce((sum, p) => sum + p.cost, 0);
-  }
-
-  toggleTeam(team: Team) {
-    team.expanded = !team.expanded;
-  }
-
-  getTeraCaptainCount(team: Team): number {
-    return team.pokemon.filter(p => p.isTeraCaptain).length;
-  }
-  
-  toggleTeraCaptain(team: Team, pokemon: Pokemon) {
-    // Use the Pokemon class's toggleTera method
-    pokemon.toggleTera();
-  }
-
-  getTiers(): string[] {
-    const tiers = Array.from(new Set(this.pokemonPool.map(p => p.tier)));
-    return tiers.sort((a, b) => {
-      const indexA = this.tierOrder.indexOf(a);
-      const indexB = this.tierOrder.indexOf(b);
-      const posA = indexA === -1 ? 999 : indexA;
-      const posB = indexB === -1 ? 999 : indexB;
-      return posA - posB;
     });
   }
 
-  getPokemonByTier(tier: string): Pokemon[] {
-    return this.pokemonPool.filter(p => p.tier === tier);
+  /** The roster of the team the user is acting for (the team on the clock). */
+  get myRoster(): Pokemon[] {
+    return this.rosterOf(this.clockTeam);
+  }
+
+  rosterOf(team: BoardTeam | null): Pokemon[] {
+    return (team?.roster ?? []).map(id => this.byId.get(id)).filter((p): p is Pokemon => !!p);
   }
 
   isDrafted(p: Pokemon): boolean {
-    return this.teams.some(team =>
-      team.pokemon.some(d => d.id === p.id)
-    );
+    return !!this.board?.teams.some(t => t.roster.includes(p.id));
   }
 
-  
-
-  draftPokemonByName(p: Pokemon) {
-
-  // Get the authenticated user's team
-  const teamName = this.userService.teamName;
-  const teamRole = this.userService.role;
-  if (!teamName || teamRole === 'Guest') {
-    alert('You must be logged in with a team to draft Pokémon.');
-    return;
+  points(p: Pokemon): number {
+    return this.settings ? pokemonPoints(p, this.settings.cost_field) : p.cost;
   }
 
-  // Find the user's team
-  const team = this.teams.find(t => t.name === teamName);
-
-  if (!team) {
-    alert('Your team could not be found.');
-    return;
+  teamPoints(team: BoardTeam): number {
+    return this.rosterOf(team).reduce((sum, p) => sum + this.points(p), 0);
   }
 
-  // Maximum 8 Pokémon per team
-  if (team.pokemon.length >= 8) {
-    alert('Each team can have a maximum of 8 Pokémon.');
-    return;
+  teamPointsById(teamId: number): number {
+    const team = this.board?.teams.find(t => t.team_id === teamId);
+    return team ? this.teamPoints(team) : 0;
   }
 
-  // Prevent duplicates
-  if (this.isDrafted(p)) return;
-
-  // Maximum 2 OU/UUBL Pokémon
-  if (['OU', 'UUBL'].includes(p.tier)) {
-    const count = team.pokemon.filter(
-      poke => ['OU', 'UUBL'].includes(poke.tier)
-    ).length;
-
-    if (count >= 2) {
-      alert('Each team can have a maximum of 2 Pokémon from OU or UUBL tiers.');
-      return;
-    }
+  pokemon(id: string | null): Pokemon | undefined {
+    return id ? this.byId.get(id) : undefined;
   }
 
-  //save to DB 
-  this.teamService.saveDraftPick(p.id).subscribe({
-    next: (response) => {
-      console.log('Successfully saved draft pick:', response);
-    },
-    error: (error) => {
-      console.error('Error saving draft pick:', error);
+  // ------------------------------------------------------------------------------------------------
+  // Search
 
-      // Roll back local change if API fails
-      team.pokemon = team.pokemon.filter(
-        pokemon => pokemon.name !== p.name
-      );
-
-      alert('Unable to save your draft pick. Please try again.');
-    }
-  });
+  getTiers(): string[] {
+    return getTiers(this.pokemonPool);
   }
 
-  loadDraftedTeams(): void {
+  getFilteredPokemonByTier(tier: string): Pokemon[] {
+    return filterTier(this.pokemonPool, tier, this.searchTerm);
+  }
 
-  console.log('\n========== LOADING DRAFTED TEAMS ==========');
+  toggleTier(tier: string): void {
+    this.tierExpanded[tier] = !this.tierExpanded[tier];
+  }
 
-  console.log('Current frontend teams:', this.teams);
-  console.log('Pokemon pool size:', this.pokemonPool.length);
+  onSearchChange(): void {
+    this.tierExpanded = expandedTiers(this.pokemonPool, this.searchTerm);
+  }
 
-  this.teamService.getDraftedTeams().subscribe({
+  // ------------------------------------------------------------------------------------------------
+  // Pick and swap
 
-    next: (response) => {
+  private check(roster: Pokemon[]): boolean {
+    const problems = this.settings ? rosterProblems(roster, this.settings) : [];
+    this.actionError = problems.join(' ');
+    return !problems.length;
+  }
 
-      console.log('\n========== API RESPONSE ==========');
-      console.log('Full API response:', response);
-      console.log('API success:', response.success);
-      console.log('API team names:', Object.keys(response.teams || {}));
-      console.log('Angular team names:', this.teams.map(team => team.name));
+  draftPokemon(p: Pokemon): void {
+    const team = this.clockTeam;
+    if (!this.canAct || !team || this.isDrafted(p) || this.busy) return;
+    if (!this.check([...this.myRoster, p])) return;
 
-      if (!response.teams) {
-        console.error('ERROR: API response does not contain a teams object.');
-        return;
+    this.busy = true;
+    this.notice = '';
+    const teamId = this.actingForOther ? team.team_id : null;
+    this.teamService.saveDraftPick(p.id, teamId).pipe(refresh(this.cdr)).subscribe({
+      next: res => {
+        this.busy = false;
+        this.actionError = '';
+        this.notice = `${team.team_name} drafted ${p.name}.` + (res.draft_complete ? ' The draft is complete.' : '');
+        this.loadBoard();
+      },
+      error: err => {
+        this.busy = false;
+        this.actionError = apiError(err);
       }
-
-      this.teams.forEach(team => {
-
-        console.log(`\n========== PROCESSING TEAM: ${team.name} ==========`);
-
-        // Retrieve drafted Pokemon for this team
-        const draftedPokemon = response.teams[team.name] || [];
-
-        console.log('API data for this team:', response.teams[team.name]);
-        console.log('Drafted Pokemon array:', draftedPokemon);
-        console.log('Drafted Pokemon count:', draftedPokemon.length);
-
-        // Match database Pokemon against the frontend Pokedex
-        team.pokemon = draftedPokemon
-          .map((poke: any): Pokemon | undefined => {
-
-            console.log('\nMatching Pokemon:');
-            console.log('Database Pokemon ID:', poke.pokemon_id);
-            console.log('Database Pokemon Name:', poke.pokemon_Name);
-
-            // Match on id (dex number + forme), so Megas and other formes don't collide with their base
-            const matchedPokemon = this.pokemonPool.find(
-              (p: Pokemon) => p.id === poke.pokemon_id
-            );
-
-            if (!matchedPokemon) {
-              console.warn(
-                `WARNING: No Pokemon found in Pokedex for id ${poke.pokemon_id}`
-              );
-            } else {
-              console.log('Successfully matched Pokemon:', matchedPokemon.name);
-            }
-
-            return matchedPokemon;
-          })
-          .filter(
-            (p: Pokemon | undefined): p is Pokemon =>
-              p !== undefined
-          );
-
-        console.log(`Final Pokemon assigned to ${team.name}:`, team.pokemon);
-        console.log(`Final Pokemon count: ${team.pokemon.length}`);
-
-      });
-
-      console.log('\n========== FINAL TEAM RESULTS ==========');
-      console.log(this.teams);
-      console.log('========== DRAFT LOADING COMPLETE ==========\n');
-
-    },
-
-    error: (error) => {
-
-      console.error('\n========== DRAFT API ERROR ==========');
-      console.error('Unable to load drafted teams:', error);
-      console.error('HTTP status:', error.status);
-      console.error('Error message:', error.message);
-      console.error('Backend response:', error.error);
-      console.error('=====================================\n');
-
-    }
-
-  });
-
-}
-
-  // Snake draft
-  snakeDraftOrder: Team[] = [];
-  draftRounds: number = 8;
-
-  generateSnakeDraft() {
-    const shuffled = [...this.teams].sort(() => Math.random() - 0.5);
-    const order: Team[] = [];
-
-    for (let round = 0; round < this.draftRounds; round++) {
-      order.push(...(round % 2 === 0 ? shuffled : [...shuffled].reverse()));
-    }
-
-    this.snakeDraftOrder = order;
-    this.currentPickIndex = 0;
+    });
   }
 
-  exportDraftResults() {
-    // Get all drafted pokemon from the pool
-    const drafted = this.flattenDrafted(this.teams);
-    const undrafted = this.flattenUndrafted(this.pokemonPool.filter(p => !this.isDrafted(p)));
+  // ------------------------------------------------------------------------------------------------
+  // Board: rounds by teams, in round-1 order
 
-    const csv_d = this.convertToCSV(drafted);
-    const csv_ud = this.convertToCSV(undrafted);
-
-    const csv_res = csv_d + csv_ud
-
-    this.downloadCSV(csv_res, 'draftedResults.csv');
+  /** The columns of the board: the teams in round-1 order. */
+  get boardTeams(): { team_id: number; team_name: string | null }[] {
+    return this.board?.draft_order ?? [];
   }
 
-  convertToCSV(data: any[]): string {
-    if (data.length === 0) return '';
-    
-    // Get headers from first object
+  get rounds(): number[] {
+    const n = this.settings?.max_roster_size ?? 8;
+    return Array.from({ length: n }, (_, i) => i + 1);
+  }
+
+  /** The pick number of a team's slot in a round (snake order). */
+  pickNumber(round: number, column: number): number {
+    const n = this.boardTeams.length;
+    const position = round % 2 === 1 ? column : n - 1 - column;
+    return (round - 1) * n + position + 1;
+  }
+
+  slot(round: number, column: number): BoardPick | undefined {
+    const number = this.pickNumber(round, column);
+    return this.board?.picks.find(s => s.pick_number === number);
+  }
+
+  isOnClock(round: number, column: number): boolean {
+    return this.board?.on_the_clock?.pick_number === this.pickNumber(round, column);
+  }
+
+  // ------------------------------------------------------------------------------------------------
+  // CSV export: every roster, then the undrafted Pokemon
+
+  exportDraftResults(): void {
+    if (!this.board) return;
+    const rows: Record<string, string | number>[] = [];
+    for (const team of this.board.teams) {
+      for (const p of this.rosterOf(team)) {
+        rows.push({ TeamName: team.team_name ?? '', Name: p.name, Tier: p.tier, Num: p.num, Forme: p.forme ?? '', Points: this.points(p) });
+      }
+    }
+    for (const p of this.pokemonPool.filter(p => !this.isDrafted(p))) {
+      rows.push({ TeamName: 'Null', Name: p.name, Tier: p.tier, Num: p.num, Forme: p.forme ?? '', Points: this.points(p) });
+    }
+    this.downloadCSV(this.convertToCSV(rows), 'draftedResults.csv');
+  }
+
+  private convertToCSV(data: Record<string, string | number>[]): string {
+    if (!data.length) return '';
     const headers = Object.keys(data[0]);
-    const csvHeaders = headers.join(',');
-    
-    // Convert rows
-    const csvRows = data.map(row => {
-      return headers.map(header => {
-        const value = row[header];
-        // Escape quotes and wrap in quotes if contains comma
-        const escaped = ('' + value).replace(/"/g, '""');
-        return escaped.includes(',') ? `"${escaped}"` : escaped;
-      }).join(',');
-    });
-    
-    return [csvHeaders, ...csvRows].join('\n');
-  }
-  flattenUndrafted(data: Pokemon[]): any[] {
-    const flattened: any[] = [];
-    
-    data.forEach(main => {
-        flattened.push({
-          TeamName: "Null",
-          Name: main.name,
-          Tier: main.tier,
-          Num: main.num,
-          Forme: main.forme,
-          isTeraCaptain: main.isTeraCaptain
-        });
-    });
-    
-    return flattened;
+    const escape = (value: unknown) => {
+      const text = ('' + value).replace(/"/g, '""');
+      return text.includes(',') ? `"${text}"` : text;
+    };
+    return [headers.join(','), ...data.map(row => headers.map(h => escape(row[h])).join(','))].join('\n');
   }
 
-  flattenDrafted(data: Team[]): any[] {
-    const flattened: any[] = [];
-    data.forEach(main => {
-      
-      main.pokemon.forEach(sub => {
-        flattened.push({
-          TeamName: main.name,
-          Name: sub.name,
-          Tier: sub.tier,
-          Num: sub.num,
-          Forme: sub.forme,
-          isTeraCaptain: sub.isTeraCaptain
-        });
-      });
-    });
-    return flattened;
-  }
-
-  downloadCSV(csv: string, filename: string) {
-    // Ensure filename ends with .csv
-    if (!filename.endsWith('.csv')) {
-      filename = filename + '.csv';
-    }
-    
-    // Use correct MIME type for CSV
+  private downloadCSV(csv: string, filename: string): void {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    
-    if (link.download !== undefined) {
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', filename);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url); // Clean up
-    }
+    link.href = url;
+    link.download = filename;
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
-
-  searchTerm: string = '';
-
-  onSearchChange() {
-  const term = this.searchTerm.toLowerCase().trim();
-
-  this.getTiers().forEach(tier => {
-    this.tierExpanded[tier] = !term
-      ? false
-      : this.getPokemonByTier(tier).some(p =>
-          p.name.toLowerCase().includes(term) ||
-          p.types.some(type => type.toLowerCase().includes(term))
-        );
-  });
-}
-
-
-  getFilteredPokemonByTier(tier: string) {
-  const pokemon = this.getPokemonByTier(tier);
-  const term = this.searchTerm.toLowerCase().trim();
-
-  if (!term) {
-    return pokemon; // 🔑 SHOW ALL when no search
-  }
-
-  return pokemon.filter(p =>
-    p.name.toLowerCase().includes(term) ||
-    p.types.some(type => type.toLowerCase().includes(term))
-  );
-  }
-
-  currentPickIndex = 0;
-
-  get previousTeam(): Team | null {
-    if (!this.snakeDraftOrder.length) return null;
-    return this.currentPickIndex > 0
-      ? this.snakeDraftOrder[this.currentPickIndex - 1]
-      : null;
-  }
-
-  get currentTeam(): Team | null {
-    if (!this.snakeDraftOrder.length) return null;
-    return this.snakeDraftOrder[this.currentPickIndex];
-  }
-
-  get nextTeam(): Team | null {
-    if (!this.snakeDraftOrder.length) return null;
-    return this.currentPickIndex < this.snakeDraftOrder.length - 1
-      ? this.snakeDraftOrder[this.currentPickIndex + 1]
-      : null;
-  }
-
-  goToPreviousPick() {
-    if (this.currentPickIndex > 0) {
-      this.currentPickIndex--;
-    }
-  }
-
-  goToNextPick() {
-    if (this.currentPickIndex < this.snakeDraftOrder.length - 1) {
-      this.currentPickIndex++;
-    }
-  }
-
-  get teamsInDraftOrder() {
-  if (!this.snakeDraftOrder?.length) {
-    return this.teams;
-  }
-
-  const orderMap = new Map(
-    this.snakeDraftOrder.map((team, index) => [team.name, index])
-  );
-
-  return [...this.teams].sort((b,a) => {
-    return (orderMap.get(a.name) ?? Infinity) -
-           (orderMap.get(b.name) ?? Infinity);
-  });
-}
 }

@@ -81,6 +81,7 @@ Local images are tagged :local so they are never pushed by mistake.
 environments.ts must hold the LOCAL values first (see Run Locally, Step 4).
 
 Run from the repo root (git bash):
+  docker stop fpsl-api-app fpsl-angular-app
   docker rm -f fpsl-api-app fpsl-angular-app
   docker build -f Dockerfile.backend  -t fpsl-api:local .
   docker build -f Dockerfile.frontend -t fpsl-angular:local .
@@ -261,7 +262,62 @@ During the season (admin buttons on the Schedule and Standings pages; the playof
 End of season:
   python scripts/db/archive_season.py s4            writes scripts/archive/s4.json only
   python scripts/db/archive_season.py s4 --delete   also deletes that season's Matchup, Match_Submission,
-                                                    Discord_API_Log and Season_Settings rows (after checking the file)
+                                                    Discord_API_Log, Season_Settings and Trade rows (after checking the file)
+
+
+========================================
+    League Season: Draft, Free Agency, Trades
+========================================
+One-time setup:
+1. Run scripts/db/migrations/005_draft_fa_transactions.sql in DBeaver (adds the roster rules and draft order to
+   Season_Settings, makes a Pokemon unique per season in Team, creates Trade and Team_Transaction, and records
+   every existing Team row as a draft pick). Run its duplicate check first; it must return no rows.
+   Then run scripts/db/migrations/006_season_dates.sql (adds draft_date, season_start_date and
+   playoff_round_dates to Season_Settings).
+   Then run scripts/db/migrations/007_transactions_eastern_time.sql ONCE, BEFORE deploying this code (the app
+   reads the renamed draft columns): the draft gets scheduled and official start/end times, and Team_Transaction
+   and Trade times are kept in US Eastern instead of UTC.
+2. Season already drafted: to run the draft again, use "Reset draft" on the Admin tab.
+
+Every roster change is a transaction (pick, swap or trade) checked by the server against the season's rules
+(src/app/transactions.py) and written to Team_Transaction; Team holds the current rosters. No admin approval.
+
+Admin controls that need a form are on the Admin tab (shown to admins only). Actions taken on a page stay on
+that page: Start draft and picking for the team on the clock (Draft), "Acting for" a team (Free Agents),
+reporting a score for either team (Schedule), and a seeding-select pick for a seed (Standings).
+
+Each season, before the draft (Admin tab):
+- Roster rules: roster size, point cap and which Pokemon column counts (tier_cost_custom this season), tier
+  limits (e.g. OU, (OU), UUBL max 2), captain type and minimum (mega, 1), grace days, edits after the grace period
+  (swaps and trades). "Lock rules for the season" freezes these and the tiebreaker order (not the dates).
+- Season dates (entered in your local time; anything not set shows TBD): the draft's scheduled start and end
+  (what coaches see in advance), week 1 start (each week is 7 days; a game played outside its week can still be
+  reported), roster lock (final rosters), and each playoff round once the bracket exists (rounds 1 and 2, not
+  the final, default to the week after the regular season).
+- Draft: tick the teams in the draft, Randomize (as often as you like) or move teams by hand, Save order. The
+  snake rounds follow from it (one round per roster slot).
+- Schedule: tick the teams, set games per team and per week, Generate.
+- Tiebreakers, and the playoff bracket when the time comes.
+
+The draft:
+- Official start: an admin presses Start draft on the Draft tab (everyone sees the button; only admins can press
+  it). Picking opens and the order is fixed. Official end: the last pick; free agency opens.
+- Teams pick in snake order; the board shows whose turn it is and refreshes every 10 seconds.
+- The team on the clock can swap a previous pick for an undrafted Pokemon on the Free Agents tab (free; admins
+  "Acting for" that team can too), then still makes its pick on the Draft tab.
+- Admins can pick for the team on the clock from the Draft tab.
+- Admin tab: Undo last pick, and Reset draft (type the season name; deletes the season's rosters, roster changes
+  and trades, and clears the order and the official start and end).
+
+Free agency (after the last pick):
+- Swaps: drop one or more Pokemon and sign the same number of free agents in one go. Free until the end of
+  the day (US Eastern) "grace days" after the draft ended; after that each pair uses one roster edit.
+- Trades: same number of Pokemon each way; the other team accepts. Like swaps, each traded pair uses one
+  roster edit for both teams after the grace period. Pending trades that include a Pokemon
+  that has since moved are marked invalidated.
+- Admins can act for any team ("Acting for" on the Free Agents tab), for corrections.
+
+During the season (Admin tab): disputes and score fixes (click a match), random draws for ties.
 
 
 ========================================

@@ -4,8 +4,9 @@ Usage (from the repo root):
     python scripts/db/archive_season.py s4            # write scripts/archive/s4.json only
     python scripts/db/archive_season.py s4 --delete   # write it, check it, then delete the season's rows
 
-Archived tables: Matchup, Match_Submission, Discord_API_Log, Season_Settings (deleted with --delete). The file also holds the
-final standings and the season's Team_Info rows (team names, draw ranks); Team_Info, Team and Pokemon are not deleted.
+Archived tables: Matchup, Match_Submission, Discord_API_Log, Season_Settings, Trade (deleted with --delete). The file also
+holds the final standings, the season's Team_Info rows (team names, draw ranks) and its Team_Transaction rows (every roster
+change); Team_Info, Team, Team_Transaction and Pokemon are not deleted.
 --delete runs in one transaction, only after the file has been written and read back with matching counts.
 DB credentials come from env/database.env (KPL_DB_HOST, KPL_DB_USERNAME, KPL_DB_PASSWORD).
 """
@@ -23,8 +24,9 @@ sys.path.insert(0, str(REPO_ROOT / "src" / "app"))
 # Importing the Standings API loads src/app/config.py, so both env files (database.env, discord.env) must exist
 from Standings.standings_api import compute_standings  # noqa: E402
 
-ARCHIVED_TABLES = ["Matchup", "Match_Submission", "Discord_API_Log", "Season_Settings"]
-JSON_COLUMNS = {"games", "payload", "tiebreakers", "playoff_seeds"}
+ARCHIVED_TABLES = ["Matchup", "Match_Submission", "Discord_API_Log", "Season_Settings", "Trade"]
+JSON_COLUMNS = {"games", "payload", "tiebreakers", "playoff_seeds", "playoff_best_of_rounds", "playoff_round_dates", "tier_limits", "draft_order",
+                "proposer_gives", "recipient_gives"}
 
 
 def to_jsonable(row: dict) -> dict:
@@ -72,6 +74,10 @@ def main():
             (args.season,)
         )
         archive["team_info"] = cursor.fetchall()
+
+        # Every roster change (kept in the database too, with Team)
+        cursor.execute("SELECT * FROM Team_Transaction WHERE draft_season = %s ORDER BY row_id", (args.season,))
+        archive["team_transactions"] = [to_jsonable(r) for r in cursor.fetchall()]
 
         # Final standings, with the season's tiebreakers and any recorded draws
         matches = archive["tables"]["Matchup"]

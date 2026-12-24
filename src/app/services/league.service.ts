@@ -42,12 +42,23 @@ export interface Match {
   opponent_discord?: string | null;
 }
 
-export interface ScheduleWeek {
+/** A date range; start and end are 'YYYY-MM-DD', or null while not set (shown as TBD). */
+export interface DateRange {
+  start: string | null;
+  end: string | null;
+}
+
+/** A playoff round's dates. default: the week after the regular season, used for rounds 1-2 until set. */
+export interface RoundDates extends DateRange {
+  default: boolean;
+}
+
+export interface ScheduleWeek extends DateRange {
   week: number;
   games: Match[];
 }
 
-export interface PlayoffRound {
+export interface PlayoffRound extends RoundDates {
   round: number;
   name: string;
   best_of: number;
@@ -57,6 +68,7 @@ export interface PlayoffRound {
 export interface ScheduleResponse {
   season: string;
   current_week: number | null;
+  season_start_date: string | null;
   weeks: ScheduleWeek[];
   playoff_rounds: PlayoffRound[];
 }
@@ -96,9 +108,13 @@ export interface SeasonSettings {
   draft_season: string;
   games_per_team: number | null;
   games_per_week: number | null;
+  /** First day of week 1; weeks are 7 days. */
+  season_start_date: string | null;
   playoff_teams: number | null;
   playoff_best_of: number;
   playoff_seeding_mode: 'locked' | 'select';
+  /** Per playoff round as set by an admin (null entries = not set). */
+  playoff_round_dates: (DateRange | null)[] | null;
   tiebreakers: string[];
   locked: boolean;
   tiebreaker_labels: Record<string, string>;
@@ -122,9 +138,17 @@ export interface BracketResponse {
   /** True while the matchups are projections (regular season or seeding not finished). */
   projected: boolean;
   seeds: { seed: number; discord_id: string; team_name: string | null }[];
+  /** Seeding select: whose turn it is (null until the seeding is final, or once every pick is made). */
   picker_seed: number | null;
-  unpaired: { seed: number; discord_id: string; team_name: string | null }[];
-  rounds: { round: number; name: string; best_of: number; matches: Match[] }[];
+  /** Seeding select: picks are still to be made. */
+  picks_pending: boolean;
+  /** The round the picks are for: 1 with no byes, 2 when the top seeds have byes. */
+  pick_round: number | null;
+  /** Entrants of the pick round still without an opponent: a team, or "Winner of X v Y" (discord_id null). */
+  unpaired: { seed: number; discord_id: string | null; team_name: string | null; label: string }[];
+  rounds: ({ round: number; name: string; best_of: number; matches: Match[] } & RoundDates)[];
+  /** Every round's dates (including rounds with no games yet), for the admin form. */
+  round_dates: ({ round: number; name: string } & RoundDates)[];
 }
 
 /** A dispute: a Match_Submission row with action 'dispute'. The score fields are the proposed score. */
@@ -169,7 +193,7 @@ export class LeagueService {
     return this.http.get<SeasonSettings>(`${this.api}/season/${season}/settings`, this.opts);
   }
 
-  updateSettings(season: string, body: Partial<SeasonSettings>): Observable<SeasonSettings> {
+  updateSettings(season: string, body: Partial<SeasonSettings> & { season_start_date?: string | null }): Observable<SeasonSettings> {
     return this.http.put<SeasonSettings>(`${this.api}/season/${season}/settings`, body, this.opts);
   }
 
@@ -267,6 +291,28 @@ export class LeagueService {
  */
 export function refresh<T>(cdr: ChangeDetectorRef): MonoTypeOperatorFunction<T> {
   return tap({ next: () => cdr.markForCheck(), error: () => cdr.markForCheck() });
+}
+
+/** A 'YYYY-MM-DD' day as e.g. "Jan 4", or TBD. Parsed as a local date: new Date('2027-01-04') would be
+ *  UTC midnight and show the day before in US time zones. */
+export function formatDay(day: string | null | undefined): string {
+  if (!day) return 'TBD';
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/** A date range as e.g. "Jan 4 – Jan 10", or TBD when it isn't set. */
+export function formatRange(range: DateRange | null | undefined): string {
+  if (!range || (!range.start && !range.end)) return 'TBD';
+  return `${formatDay(range.start)} – ${formatDay(range.end)}`;
+}
+
+/** A date and time with an offset (e.g. the draft date) in the viewer's time, or TBD. */
+export function formatDateTime(when: string | null | undefined): string {
+  if (!when) return 'TBD';
+  return new Date(when).toLocaleString(undefined, {
+    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
 }
 
 /** The error message from a failed API call. */

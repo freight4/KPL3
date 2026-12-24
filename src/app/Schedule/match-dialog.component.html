@@ -93,7 +93,7 @@
     }
 
     <!-- Admin -->
-    @if (user.isAdmin && teamsKnown && hasResult) {
+    @if (adminMode && teamsKnown && hasResult) {
       <section class="admin-section">
         <h4>Admin: set the score</h4>
         <p class="muted">

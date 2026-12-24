@@ -25,15 +25,20 @@ from Standings.standings_api import (
     clear_advanced_winner,
     get_match,
     get_matches,
+    get_settings,
     place_winner,
+    playoff_dates,
     present_matches,
     refresh_projection,
+    regular_week_count,
     resolve_disputes,
+    round_names,
     season_teams,
     serialize,
     submission,
     team_names,
     upsert_settings,
+    week_dates,
     wins_needed,
 )
 
@@ -362,6 +367,8 @@ def get_schedule(season: str):
         matches = present_matches(cursor, season, get_matches(cursor, season, "regular"))
         playoff = present_matches(cursor, season, get_matches(cursor, season, "playoff"))
         week = current_week(cursor, season)
+        settings = get_settings(cursor, season)
+        regular_weeks = regular_week_count(cursor, season)
     finally:
         cursor.close()
         connection.close()
@@ -372,12 +379,19 @@ def get_schedule(season: str):
     rounds: dict[int, list] = {}
     for m in playoff:
         rounds.setdefault(m["playoff_round"], []).append(m)
+    # Dates: week N is 7 days from the season start; playoff rounds as set on the Standings page (TBD = None)
+    start = settings["season_start_date"]
+    round_count = len(round_names(settings["playoff_teams"])) if settings["playoff_teams"] else max(rounds, default=0)
+    dates = playoff_dates(settings, round_count, regular_weeks)
     return {
         "season": season,
         "current_week": week,
-        "weeks": [{"week": w, "games": weeks[w]} for w in sorted(weeks)],
+        "season_start_date": start,
+        "weeks": [{"week": w, **week_dates(start, w), "games": weeks[w]} for w in sorted(weeks)],
         "playoff_rounds": [
-            {"round": r, "name": rounds[r][0]["round_name"], "best_of": rounds[r][0]["best_of"], "games": rounds[r]}
+            {"round": r, "name": rounds[r][0]["round_name"], "best_of": rounds[r][0]["best_of"],
+             **(dates[r - 1] if r <= len(dates) else {"start": None, "end": None, "default": False}),
+             "games": rounds[r]}
             for r in sorted(rounds)
         ],
     }

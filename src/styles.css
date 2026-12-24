@@ -306,6 +306,24 @@ body {
   margin-left: 8px;
 }
 
+/* Pokemon search: tier accordion (Draft and Free Agents pages) */
+.tier {
+  border: 1px solid #000000;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tier-header {
+  padding: 12px;
+  cursor: pointer;
+  background: #f5f5f5;
+  color: #000000;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+}
+
 /* Modal */
 .backdrop {
   position: fixed;

@@ -5,3 +5,4 @@ Authlib
 itsdangerous
 python-dotenv
 httpx
+tzdata

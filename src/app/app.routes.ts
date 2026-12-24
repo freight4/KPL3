@@ -7,6 +7,7 @@ import { ProfileComponent } from './Profile/profile.component';
 import { LoginComponent } from './Login/login.component';
 import { CreateTeamComponent } from './create-team/create-team.component';
 import { StandingsComponent } from './Standings/standings.component';
+import { AdminComponent } from './Admin/admin.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'team-builder', component: TeamBuilderComponent },
   { path: 'schedule', component: ScheduleComponent },
   { path: 'standings', component: StandingsComponent },
+  { path: 'admin', component: AdminComponent },
   { path: 'profile', component:ProfileComponent},
   { path: 'create-team', component:CreateTeamComponent}
 ];

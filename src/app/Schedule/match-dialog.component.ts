@@ -14,10 +14,10 @@ interface ScoreForm {
 
 /**
  * Opened by clicking a game in the schedule or bracket.
- * - Either coach (or an admin) reports the score of an unplayed match; it counts right away.
+ * - Either coach (or an admin, for them) reports the score of an unplayed match; it counts right away.
  *   A playoff series is reported one game at a time; it is decided when a team reaches the wins needed.
  * - Either coach can dispute a reported score with the score they think is right and a note.
- * - An admin can set, correct or clear any score (this also resolves open disputes).
+ * - From the Admin page (adminMode), an admin can set, correct or clear any score (this also resolves open disputes).
  */
 @Component({
   selector: 'app-match-dialog',
@@ -28,6 +28,9 @@ interface ScoreForm {
 export class MatchDialogComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   @Input({ required: true }) match!: Match;
+  /** Opened from the Admin page: also set, correct or clear the score (resolving disputes). An admin can report
+   *  a score for either team anywhere. */
+  @Input() adminMode = false;
   /** Emits true if the match changed, so the page can reload. */
   @Output() closed = new EventEmitter<boolean>();
 

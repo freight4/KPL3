@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { ProfileComponent } from './Profile/profile.component';
+import { UserService } from './User/user';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -17,6 +18,8 @@ import { ProfileComponent } from './Profile/profile.component';
 export class AppComponent {
 
   profileOpen = false;
+
+  constructor(public user: UserService) {}
 
   toggleProfile() {
     this.profileOpen = !this.profileOpen;

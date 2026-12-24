@@ -10,6 +10,7 @@ from Team_Info_API.Team_Info_API import router as team_router
 from Pokemon_API.pokemon_api import router as pokemon_router
 from Schedule.schedule_api import router as schedule_router
 from Standings.standings_api import router as standings_router
+from Free_Agency.free_agency_api import router as free_agency_router
 from config import SESSION_SECRET, FRONTEND_URL, ACTIVE_SEASON
 from websocket_manager import manager
 
@@ -81,3 +82,4 @@ app.include_router(team_router)
 app.include_router(pokemon_router)
 app.include_router(schedule_router)
 app.include_router(standings_router)
+app.include_router(free_agency_router)

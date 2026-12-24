@@ -356,7 +356,7 @@
         Seeding
         <select [(ngModel)]="seedingMode">
           <option value="locked">Locked (1 v 4, 2 v 3)</option>
-          <option value="select">Select (top seed picks an opponent)</option>
+          <option value="select">Select (top seeds pick their opponents)</option>
         </select>
       </label>
     </div>
@@ -373,10 +373,22 @@
         <button class="btn" [disabled]="busy || anyPlayoffScored" (click)="reseed()">Reseed from current standings</button>
       }
     </div>
+    @if (anyPlayoffScored) {
+      <div class="notice">
+        The bracket can't be rebuilt or reseeded while a playoff match has a score. Clear these first (click one,
+        then "Clear score"):
+        @for (m of scoredPlayoffMatches; track m.match_id; let last = $last) {
+          <a class="clickable" style="text-decoration:underline;" (click)="open(m)">{{ matchLabel(m) }} ({{ score(m) }})</a>@if (!last) { , }
+        }
+      </div>
+    }
     <p class="muted" style="text-align:center;">
       Seeds come from the current standings, so you can generate early and reseed as the season goes on.
       Once a playoff score is in, the bracket can't be rebuilt. Top seeds get byes if the team count isn't 2, 4, 8 or 16.
       Round dates are under Season dates.
+      Select: picks start in the first round seed 1 plays. With byes (e.g. 5 or 6 teams) the round-1 games are fixed
+      and seed 1 picks another bye seed or the winner of a round-1 game; then the next highest seed picks, until the
+      bracket is set. Coaches pick on the Standings tab (admins can pick for them there) once the seeding is final.
     </p>
     @if (notice['playoffs']) { <div class="notice">{{ notice['playoffs'] }}</div> }
     @if (error['playoffs']) { <div class="error">{{ error['playoffs'] }}</div> }

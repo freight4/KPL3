@@ -279,10 +279,16 @@ def _tiers(group: list[str], key) -> list[list[str]]:
 #
 # Seeding modes:
 # - locked: the standard bracket (4 teams: 1v4, 2v3; 8 teams: 1v8, 4v5, 2v7, 3v6).
-# - select: round-1 pairings are picked. The highest seed that has no opponent yet picks one from the teams
-#   still unpaired (any seed), then the next highest unpaired seed picks, and so on; the last two play each
-#   other. Each pair takes the round-1 slot of its picker in the standard bracket, or the first free slot if
-#   that one is taken. Picks happen in round 1 only.
+# - select: picks start in the first round seed 1 plays in (the "pick round").
+#   * No byes (2, 4, 8, 16 teams): the pick round is round 1. Seed 1 picks any team, then the next highest
+#     unpaired seed picks, and so on.
+#   * With byes: the round-1 games among the teams without a bye are fixed (standard pairing, e.g. 6 teams:
+#     3 v 6 and 4 v 5) and the pick round is round 2. Its entrants are the bye seeds and the winner of each
+#     round-1 game. Seed 1 picks another bye seed or a "winner of X v Y", then the next highest unpaired bye seed
+#     picks, and so on (e.g. 5 teams: seed 1 picks seed 2, seed 3 or the winner of 4 v 5).
+#   When two entrants are left, or no unpaired seed is left to pick, the rest are paired best against worst.
+#   Each pair takes its picker's slot in the standard bracket, or the first free slot if that one is taken.
+#   Until it is paired, a round-1 game has no playoff_slot (NULL), so its winner isn't placed yet.
 #
 # Rounds and slots are numbered from 1. The winner of round r, slot s goes to round r + 1, slot ceil(s / 2), as
 # the home team if s is odd and the away team if s is even.
@@ -403,22 +409,26 @@ def build_bracket(seeded_ids: list[str], mode: str = "locked") -> list[Slot]:
         for s in range(1, size // (2 ** r) + 1)
     }
 
+    has_byes = size > p
     for s in range(1, size // 2 + 1):
         top, bottom = order[2 * s - 2], order[2 * s - 1]
         if bottom > p:
-            # Bye: the seed goes straight to round 2
-            _place(slots, 2, s, seeded_ids[top - 1], top, size)
+            # Bye: the seed goes straight to round 2 (in select mode, once it is paired)
+            if mode == "locked":
+                _place(slots, 2, s, seeded_ids[top - 1], top, size)
             del slots[(1, s)]
-        elif mode == "locked":
-            slot = slots[(1, s)]
+        elif mode == "locked" or has_byes:
+            # Round-1 game: locked mode, or select mode with byes (fixed pairing, placed when paired)
+            slot = slots.pop((1, s))
             slot.home_id, slot.home_seed = seeded_ids[top - 1], top
             slot.away_id, slot.away_seed = seeded_ids[bottom - 1], bottom
+            if mode == "select":
+                slot.slot = None
+            slots[(1, s)] = slot
 
-    result = sorted(slots.values(), key=lambda x: (x.round, x.slot))
-    pool = select_pool(seeded_ids)
-    if mode == "select" and len(pool) == 2:
-        # Nothing to pick: the only two round-1 teams play each other
-        _fill(seeded_ids, [s for s in result if s.round == 1], pool[0], pool[1])
+    result = sorted(slots.values(), key=lambda x: (x.round, x.slot or 0))
+    if mode == "select":
+        _auto_pair(seeded_ids, result)   # nothing to pick (e.g. 2 or 3 teams): pair them now
     return result
 
 
@@ -440,59 +450,118 @@ def next_slot(round_: int, slot: int) -> tuple[int, int, str]:
 
 # ---------------------------------------------------------------------------------------------------------
 # Select mode
+#
+# An entrant of the pick round is a seed (int) or, with byes, a round-1 game, named by its top seed. A pick names
+# any seed: a seed playing in a round-1 game stands for that game.
 
 
-def select_pool(seeded_ids: list[str]) -> list[int]:
-    """Seeds that play in round 1 (no bye)."""
+def pick_round(teams: int) -> int:
+    """The first round seed 1 plays in: 1 with no byes, else 2."""
+    return 1 if bracket_size(teams) == teams else 2
+
+
+def select_entrants(seeded_ids: list[str], slots: list[Slot]) -> list[dict]:
+    """Entrants of the pick round, best first: {seed, game (the round-1 Slot or None), paired}."""
     p = len(seeded_ids)
-    size = bracket_size(p)
-    byes = size - p
-    return list(range(byes + 1, p + 1))
+    if pick_round(p) == 1:
+        paired = {x for s in slots if s.round == 1 for x in (s.home_seed, s.away_seed) if x}
+        return [{"seed": n, "game": None, "paired": n in paired} for n in range(1, p + 1)]
+    byes = bracket_size(p) - p
+    in_round2 = {x for s in slots if s.round == 2 for x in (s.home_seed, s.away_seed) if x}
+    entrants = [{"seed": n, "game": None, "paired": n in in_round2} for n in range(1, byes + 1)]
+    for g in sorted((s for s in slots if s.round == 1), key=lambda g: g.home_seed):
+        entrants.append({"seed": g.home_seed, "game": g, "paired": g.slot is not None})
+    return entrants
 
 
-def current_picker(seeded_ids: list[str], round1: list[Slot]) -> int | None:
-    """Seed whose turn it is to pick, or None when every round-1 pair is set.
-
-    When only two unpaired teams are left, they are paired automatically by apply_pick's caller, so this
-    returns None in that case too.
-    """
-    paired = {s for slot in round1 for s in (slot.home_seed, slot.away_seed) if s}
-    unpaired = [s for s in select_pool(seeded_ids) if s not in paired]
-    if len(unpaired) <= 2:
+def current_picker(seeded_ids: list[str], slots: list[Slot]) -> int | None:
+    """Seed whose turn it is to pick, or None when the pick round is set (or nothing is left to choose)."""
+    unpaired = [e for e in select_entrants(seeded_ids, slots) if not e["paired"]]
+    pickers = [e["seed"] for e in unpaired if e["game"] is None]
+    if len(unpaired) <= 2 or not pickers:
         return None
-    return min(unpaired)
+    return min(pickers)
 
 
-def apply_pick(seeded_ids: list[str], round1: list[Slot], picker_seed: int, opponent_seed: int) -> list[Slot]:
-    """Record `picker_seed` choosing `opponent_seed`. If only two teams are then left, pair them too.
-
-    Returns the round-1 slots that changed.
-    """
-    pool = select_pool(seeded_ids)
-    paired = {s for slot in round1 for s in (slot.home_seed, slot.away_seed) if s}
-    unpaired = [s for s in pool if s not in paired]
-
-    if current_picker(seeded_ids, round1) != picker_seed:
+def apply_pick(seeded_ids: list[str], slots: list[Slot], picker_seed: int,
+               opponent_seed: int) -> tuple[list[Slot], list[Slot]]:
+    """Record `picker_seed` choosing `opponent_seed` (a seed in a round-1 game picks that game). Pairs the rest
+    when nothing is left to choose. Returns the slots changed by the pick, and by the automatic pairing."""
+    if current_picker(seeded_ids, slots) != picker_seed:
         raise BracketError("It is not this seed's turn to pick.")
-    if opponent_seed == picker_seed or opponent_seed not in unpaired:
+    unpaired = [e for e in select_entrants(seeded_ids, slots) if not e["paired"]]
+    picker = next(e for e in unpaired if e["seed"] == picker_seed and e["game"] is None)
+    opponent = next((e for e in unpaired if e is not picker and (
+        e["seed"] == opponent_seed if e["game"] is None
+        else opponent_seed in (e["game"].home_seed, e["game"].away_seed))), None)
+    if opponent is None:
         raise BracketError("That opponent is not available.")
+    picked = _pair(seeded_ids, slots, picker, opponent)
+    return picked, _auto_pair(seeded_ids, slots)
 
-    changed = [_fill(seeded_ids, round1, picker_seed, opponent_seed)]
-    remaining = [s for s in unpaired if s not in (picker_seed, opponent_seed)]
-    if len(remaining) == 2:
-        changed.append(_fill(seeded_ids, round1, min(remaining), max(remaining)))
+
+def entrant_label(entrant: dict, seeded_ids: list[str], names: dict[str, dict]) -> str:
+    def team(n):
+        return f"({n}) {(names.get(seeded_ids[n - 1]) or {}).get('team_name') or seeded_ids[n - 1]}"
+    g = entrant["game"]
+    return team(entrant["seed"]) if g is None else f"Winner of {team(g.home_seed)} v {team(g.away_seed)}"
+
+
+def _auto_pair(seeded_ids: list[str], slots: list[Slot]) -> list[Slot]:
+    """Pair the remaining entrants best against worst once no one is left to pick."""
+    changed = []
+    while current_picker(seeded_ids, slots) is None:
+        unpaired = [e for e in select_entrants(seeded_ids, slots) if not e["paired"]]
+        if len(unpaired) < 2:
+            break
+        changed += _pair(seeded_ids, slots, unpaired[0], unpaired[-1])
     return changed
 
 
-def _fill(seeded_ids, round1: list[Slot], home_seed: int, away_seed: int) -> Slot:
-    size = bracket_size(len(seeded_ids))
+def _pair(seeded_ids: list[str], slots: list[Slot], a: dict, b: dict) -> list[Slot]:
+    """Put entrants a (the picker, or the better seed) and b into one pairing of the pick round."""
+    p = len(seeded_ids)
+    size = bracket_size(p)
     order = standard_order(size)
-    empty = [s for s in round1 if s.home_id is None]
-    picker_slot = math.ceil((order.index(home_seed) + 1) / 2)
-    target = next((s for s in empty if s.slot == picker_slot), None) or min(empty, key=lambda s: s.slot)
-    target.home_id, target.home_seed = seeded_ids[home_seed - 1], home_seed
-    target.away_id, target.away_seed = seeded_ids[away_seed - 1], away_seed
-    return target
+    rnd = pick_round(p)
+    span = 2 ** rnd   # standard-order positions per pick-round slot
+
+    def taken(k: int) -> bool:
+        if rnd == 1:
+            slot = next(s for s in slots if s.round == 1 and s.slot == k)
+            return slot.home_id is not None
+        slot = next(s for s in slots if s.round == 2 and s.slot == k)
+        return bool(slot.home_id or slot.away_id) or any(
+            s.round == 1 and s.slot in (2 * k - 1, 2 * k) for s in slots)
+
+    free = [k for k in range(1, size // span + 1) if not taken(k)]
+    own = order.index(a["seed"]) // span + 1
+    k = own if own in free else free[0]
+
+    changed = []
+    if rnd == 1:
+        target = next(s for s in slots if s.round == 1 and s.slot == k)
+        target.home_id, target.home_seed = seeded_ids[a["seed"] - 1], a["seed"]
+        target.away_id, target.away_seed = seeded_ids[b["seed"] - 1], b["seed"]
+        return [target]
+    target = next(s for s in slots if s.round == 2 and s.slot == k)
+    for entrant, side, game_slot in ((a, "home", 2 * k - 1), (b, "away", 2 * k)):
+        if entrant["game"] is None:
+            setattr(target, f"{side}_id", seeded_ids[entrant["seed"] - 1])
+            setattr(target, f"{side}_seed", entrant["seed"])
+            if target not in changed:
+                changed.append(target)
+        else:
+            entrant["game"].slot = game_slot
+            changed.append(entrant["game"])
+    return changed
+
+
+def picks_started(seeded_ids: list[str], slots: list[Slot]) -> bool:
+    """Has any pick been made? (A bracket with nothing to pick never counts as started.)"""
+    if current_picker(seeded_ids, build_bracket(seeded_ids, "select")) is None:
+        return False
+    return any(e["paired"] for e in select_entrants(seeded_ids, slots))
 
 
 # ==================================================================================================
@@ -950,8 +1019,9 @@ def _next_row(cursor, match: dict):
 
 
 def place_winner(cursor, match: dict, winner_id: str) -> None:
-    """Write a playoff series winner into the next round. No-op for regular-season games and the final."""
-    if match["stage"] != "playoff":
+    """Write a playoff series winner into the next round. No-op for regular-season games, the final, and a
+    round-1 game not yet paired in seeding select (its winner is placed when it is paired)."""
+    if match["stage"] != "playoff" or match["playoff_slot"] is None:
         return
     nxt, side = _next_row(cursor, match)
     if not nxt or nxt[f"{side}_id"] == winner_id:
@@ -967,7 +1037,7 @@ def place_winner(cursor, match: dict, winner_id: str) -> None:
 
 def clear_advanced_winner(cursor, match: dict) -> None:
     """Take a previously reported winner back out of the next round (before changing or clearing a score)."""
-    if match["stage"] != "playoff":
+    if match["stage"] != "playoff" or match["playoff_slot"] is None:
         return
     nxt, side = _next_row(cursor, match)
     if not nxt or nxt[f"{side}_id"] != match["winner_id"]:
@@ -1104,17 +1174,14 @@ def refresh_projection(cursor, season: str) -> None:
         return
     cursor.execute(
         """
-        SELECT
-            SUM(status <> 'scheduled' OR games IS NOT NULL) AS played,
-            SUM(playoff_round = 1 AND home_id IS NOT NULL) AS round1_set
+        SELECT SUM(status <> 'scheduled' OR games IS NOT NULL) AS played
         FROM Matchup WHERE draft_season = %s AND stage = 'playoff'
         """,
         (season,)
     )
-    row = cursor.fetchone()
-    if row["played"]:
+    if cursor.fetchone()["played"]:
         return
-    if settings["playoff_seeding_mode"] == "select" and len(select_pool(seeds)) > 2 and row["round1_set"]:
+    if settings["playoff_seeding_mode"] == "select" and picks_started(seeds, [s for _, s in _pick_slots(cursor, season)]):
         return
     try:
         current, _ = _seeds_from_standings(cursor, season, settings["playoff_teams"])
@@ -1129,26 +1196,29 @@ def refresh_projection(cursor, season: str) -> None:
 # Select mode picks
 
 
-def _round1_slots(cursor, season: str) -> list[tuple[int, Slot]]:
+def _pick_slots(cursor, season: str, *, for_update: bool = False) -> list[tuple[int, Slot]]:
+    """Round 1 and 2 of the bracket (the pick round is one of them), with their match ids."""
     cursor.execute(
-        """
+        f"""
         SELECT match_id, playoff_round, playoff_slot, home_id, away_id, home_seed, away_seed
         FROM Matchup
-        WHERE draft_season = %s AND stage = 'playoff' AND playoff_round = 1
-        ORDER BY playoff_slot
-        FOR UPDATE
+        WHERE draft_season = %s AND stage = 'playoff' AND playoff_round IN (1, 2)
+        ORDER BY playoff_round, playoff_slot
+        {"FOR UPDATE" if for_update else ""}
         """,
         (season,)
     )
     return [
-        (r["match_id"], Slot(1, r["playoff_slot"], r["home_id"], r["away_id"], r["home_seed"], r["away_seed"]))
+        (r["match_id"], Slot(r["playoff_round"], r["playoff_slot"], r["home_id"], r["away_id"],
+                             r["home_seed"], r["away_seed"]))
         for r in cursor.fetchall()
     ]
 
 
 @router.post("/playoffs/{season}/pick")
 def pick_opponent(season: str, body: PlayoffPickRequest, request: Request):
-    """The seed whose turn it is (or an admin for them) picks a round-1 opponent."""
+    """The seed whose turn it is (or an admin for them) picks its opponent in the pick round: a team, or with
+    byes the winner of a round-1 game (opponent_seed = either seed in that game)."""
     user = require_user(request, season)
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
@@ -1161,30 +1231,37 @@ def pick_opponent(season: str, body: PlayoffPickRequest, request: Request):
         if bracket_projected(cursor, season):
             raise HTTPException(409, "Picks open once the regular season is over and the seeding is settled.")
 
-        rows = _round1_slots(cursor, season)
+        rows = _pick_slots(cursor, season, for_update=True)
         slots = [s for _, s in rows]
         picker = current_picker(seeds, slots)
         if picker is None:
-            raise HTTPException(409, "All round-1 matchups are already set.")
+            raise HTTPException(409, "The matchups are already set.")
         if user["role"] != "Admin" and user["discord_id"] != seeds[picker - 1]:
             raise HTTPException(403, f"It is seed {picker}'s turn to pick.")
 
         try:
-            changed = apply_pick(seeds, slots, picker, body.opponent_seed)
+            picked, auto = apply_pick(seeds, slots, picker, body.opponent_seed)
+            changed = picked + [s for s in auto if s not in picked]
         except BracketError as e:
             raise HTTPException(400, str(e))
 
         ids = {id(s): match_id for match_id, s in rows}
         for s in changed:
             cursor.execute(
-                "UPDATE Matchup SET home_id = %s, away_id = %s, home_seed = %s, away_seed = %s WHERE match_id = %s",
-                (s.home_id, s.away_id, s.home_seed, s.away_seed, ids[id(s)])
+                "UPDATE Matchup SET playoff_slot = %s, home_id = %s, away_id = %s, home_seed = %s, away_seed = %s "
+                "WHERE match_id = %s",
+                (s.slot, s.home_id, s.away_id, s.home_seed, s.away_seed, ids[id(s)])
             )
         for s in changed:
+            if s.round == 1 and pick_round(len(seeds)) == 2:
+                # A round-1 game just paired: if it's already decided, its winner moves up now
+                match = get_match(cursor, ids[id(s)], for_update=True)
+                if match["winner_id"]:
+                    place_winner(cursor, match, match["winner_id"])
             submission(
                 cursor, season, ids[id(s)], "playoff_pick", user["discord_id"],
-                note=f"Seed {picker} picked seed {body.opponent_seed}" if s.home_seed == picker
-                else f"Set by seed {picker}'s pick",
+                note=f"Seed {picker} picked seed {body.opponent_seed}" if s in picked
+                else f"Paired automatically after seed {picker}'s pick",
             )
         connection.commit()
         return {"success": True, "next_picker": current_picker(seeds, slots)}
@@ -1217,14 +1294,17 @@ def get_bracket(season: str):
     seeds = settings["playoff_seeds"] or []
     picker = None
     unpaired = []
+    picks_pending = False
     if settings["playoff_seeding_mode"] == "select" and seeds:
-        slots = [Slot(1, m["playoff_slot"], m["home_id"], m["away_id"], m["home_seed"], m["away_seed"])
-                 for m in matches if m["playoff_round"] == 1]
+        slots = [Slot(m["playoff_round"], m["playoff_slot"], m["home_id"], m["away_id"], m["home_seed"],
+                      m["away_seed"]) for m in matches if m["playoff_round"] in (1, 2)]
+        picks_pending = current_picker(seeds, slots) is not None
         picker = None if projected else current_picker(seeds, slots)   # picks wait for final seeding
-        paired = {t for s in slots for t in (s.home_id, s.away_id) if t}
         unpaired = [
-            {"seed": i, "discord_id": seeds[i - 1], "team_name": (names.get(seeds[i - 1]) or {}).get("team_name")}
-            for i in select_pool(seeds) if seeds[i - 1] not in paired
+            {"seed": e["seed"], "discord_id": seeds[e["seed"] - 1] if e["game"] is None else None,
+             "team_name": (names.get(seeds[e["seed"] - 1]) or {}).get("team_name"),
+             "label": entrant_label(e, seeds, names)}
+            for e in select_entrants(seeds, slots) if not e["paired"]
         ]
 
     rounds: dict[int, list] = {}
@@ -1249,6 +1329,9 @@ def get_bracket(season: str):
             for i, t in enumerate(seeds)
         ],
         "picker_seed": picker,
+        # Seeding select: picks still to make (picker_seed stays null until the seeding is final)
+        "picks_pending": picks_pending,
+        "pick_round": pick_round(len(seeds)) if seeds else None,
         "unpaired": unpaired,
         "rounds": [
             {

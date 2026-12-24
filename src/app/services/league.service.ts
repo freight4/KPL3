@@ -138,8 +138,14 @@ export interface BracketResponse {
   /** True while the matchups are projections (regular season or seeding not finished). */
   projected: boolean;
   seeds: { seed: number; discord_id: string; team_name: string | null }[];
+  /** Seeding select: whose turn it is (null until the seeding is final, or once every pick is made). */
   picker_seed: number | null;
-  unpaired: { seed: number; discord_id: string; team_name: string | null }[];
+  /** Seeding select: picks are still to be made. */
+  picks_pending: boolean;
+  /** The round the picks are for: 1 with no byes, 2 when the top seeds have byes. */
+  pick_round: number | null;
+  /** Entrants of the pick round still without an opponent: a team, or "Winner of X v Y" (discord_id null). */
+  unpaired: { seed: number; discord_id: string | null; team_name: string | null; label: string }[];
   rounds: ({ round: number; name: string; best_of: number; matches: Match[] } & RoundDates)[];
   /** Every round's dates (including rounds with no games yet), for the admin form. */
   round_dates: ({ round: number; name: string } & RoundDates)[];

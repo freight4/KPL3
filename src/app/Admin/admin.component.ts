@@ -570,7 +570,12 @@ export class AdminComponent implements OnInit {
   }
 
   get anyPlayoffScored(): boolean {
-    return !!this.bracket?.rounds.some(r => r.matches.some(hasResult));
+    return this.scoredPlayoffMatches.length > 0;
+  }
+
+  /** Playoff matches with a score (or games) in: any of them stops the bracket being rebuilt or reseeded. */
+  get scoredPlayoffMatches(): Match[] {
+    return (this.bracket?.rounds ?? []).flatMap(r => r.matches.filter(hasResult));
   }
 
   /** Round names for the team count in the form, e.g. 6 -> Round of 6, Semifinals, Final. */

@@ -74,15 +74,30 @@
   @if (bracket!.picker_seed != null) {
     <div class="panel">
       <h3>Seeding select</h3>
-      <p style="text-align:center;">It's <strong>{{ pickerName }}</strong>'s turn to pick a first-round opponent.</p>
+      <p style="text-align:center;">
+        It's <strong>{{ pickerName }}</strong>'s turn to pick an opponent for the {{ pickRoundName }}.
+      </p>
       @if (canPick) {
         <div class="row">
-          @for (o of pickOptions; track o.seed) {
-            <button class="btn" (click)="pick(o.seed)">({{ o.seed }}) {{ o.team_name }}</button>
+          @for (o of pickOptions; track o.label) {
+            <button class="btn" (click)="pick(o.seed, o.label)">{{ o.label }}</button>
           }
         </div>
+        @if (user.isAdmin && !isPicker) {
+          <p class="muted" style="text-align:center;">Admin: you're picking for {{ pickerName }}.</p>
+        }
+      } @else {
+        <p class="muted" style="text-align:center;">Waiting for {{ pickerName }} (or an admin) to pick.</p>
       }
       @if (actionError) { <div class="error">{{ actionError }}</div> }
+    </div>
+  } @else if (bracket!.picks_pending) {
+    <div class="panel">
+      <h3>Seeding select</h3>
+      <p style="text-align:center;">
+        The top seed picks its {{ pickRoundName }} opponent, then the next highest seed, until the bracket is set.
+        Picks open once the regular season is over and the seeding is settled.
+      </p>
     </div>
   }
 

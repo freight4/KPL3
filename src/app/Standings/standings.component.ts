@@ -126,12 +126,23 @@ export class StandingsComponent implements OnInit {
 
   get pickOptions() {
     const b = this.bracket;
-    return b ? b.unpaired.filter(u => u.seed !== b.picker_seed) : [];
+    return b ? b.unpaired.filter(u => !(u.seed === b.picker_seed && u.discord_id)) : [];
   }
 
-  pick(seed: number) {
-    const opp = this.bracket?.unpaired.find(u => u.seed === seed);
-    if (!confirm(`${this.pickerName} picks (${seed}) ${opp?.team_name}?`)) return;
+  /** Is the logged-in user the seed whose turn it is? */
+  get isPicker(): boolean {
+    const b = this.bracket;
+    return !!b && b.picker_seed != null && b.seeds[b.picker_seed - 1]?.discord_id === this.user.discordId;
+  }
+
+  /** The round the picks are for, e.g. "Semifinals". */
+  get pickRoundName(): string {
+    const r = this.bracket?.pick_round ?? 1;
+    return this.bracket?.round_dates[r - 1]?.name ?? 'first round';
+  }
+
+  pick(seed: number, label: string) {
+    if (!confirm(`${this.pickerName} picks ${label}?`)) return;
     this.actionError = '';
     this.league.pickOpponent(this.season, seed).pipe(refresh(this.cdr)).subscribe({
       next: () => this.loadBracket(),

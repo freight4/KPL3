@@ -44,7 +44,7 @@ export class StandingsComponent implements OnInit {
     private seasonService: SeasonService,
     public user: UserService,
     private ngZone: NgZone,
-    private teamService: TeamService,
+    private teamService: TeamService
   ) {}
 
   ngOnInit() {

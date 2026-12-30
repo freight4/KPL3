@@ -855,7 +855,7 @@ def read_settings(season: str):
 
 
 @router.put("/season/{season}/settings")
-async def update_settings(season: str, body: SettingsUpdate, request: Request):
+def update_settings(season: str, body: SettingsUpdate, request: Request):
     require_admin(request)
 
     if body.tiebreakers is not None:
@@ -881,10 +881,7 @@ async def update_settings(season: str, body: SettingsUpdate, request: Request):
             cursor.execute("UPDATE Season_Settings SET season_start_date = NULL WHERE draft_season = %s", (season,))
         connection.commit()
 
-        await manager.broadcast({
-                                    "action": "pokemon_drafted"
-                        
-                        })
+
         return get_settings(cursor, season)
     except Exception:
         connection.rollback()

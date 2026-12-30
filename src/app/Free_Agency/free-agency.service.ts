@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { environment } from '../environments/environments';
 import { Pokemon } from '../classes/Pokemon';
 
@@ -9,6 +9,14 @@ export type Phase = 'pre_draft' | 'draft' | 'free_agency' | 'locked';
 export interface TierLimit {
   tiers: string[];
   max: number;
+}
+
+export interface FreeAgentUpdate {
+  action: 'pokemon_traded' ;
+  discord_id: string;
+  team_name: string;
+  draft_season: string;
+  pokemon_id: string;
 }
 
 /** A season's roster rules (Season_Settings), checked by the server on every pick, swap and trade. */
@@ -155,6 +163,13 @@ export function rosterProblems(roster: Pokemon[], rules: RosterRules): string[] 
   return problems;
 }
 
+export interface FreeAgentUpdate {
+  action: 'pokemon_traded';
+  discord_id: string;
+  team_name: string;
+  draft_season: string;
+  pokemon_id: string;
+}
 /** Calls to the Free Agents API (Free_Agency/free_agency_api.py). */
 @Injectable({
   providedIn: 'root'
@@ -162,7 +177,9 @@ export function rosterProblems(roster: Pokemon[], rules: RosterRules): string[] 
 export class FreeAgencyService {
   private api = environment.apiUrl;
   private opts = { withCredentials: true };
-
+  private freeAgentUpdatesSubject = new Subject<FreeAgentUpdate>();
+  
+  freeAgentUpdates$ = this.freeAgentUpdatesSubject.asObservable();
   constructor(private http: HttpClient) {}
 
   getSettings(season: string): Observable<FaSettings> {

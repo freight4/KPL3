@@ -8,7 +8,7 @@ clock.
 import json
 
 from fastapi import APIRouter, HTTPException, Request
-
+from websocket_manager import manager
 from auth_guard import current_user, get_db_connection, require_admin, require_user
 from transactions import (
     CAPTAIN_CHECKS,
@@ -174,7 +174,7 @@ def get_status(season: str, request: Request):
 
 
 @router.post("/fa/swap")
-def swap(body: SwapRequest, request: Request):
+async def swap(body: SwapRequest, request: Request):
     """Drop one or more Pokemon and sign the same number of free agents, as one transaction. During the draft
     this is the on-the-clock swap of a previous pick."""
     actor = require_user(request, body.season)
@@ -184,6 +184,12 @@ def swap(body: SwapRequest, request: Request):
         result = execute(cursor, body.season, actor, "swap",
                          {"swaps": [s.model_dump() for s in body.swaps], "team_id": body.team_id})
         connection.commit()
+
+        await manager.broadcast({
+                                    "action": "pokemon_traded",
+
+                        
+                        })
     except Exception:
         connection.rollback()
         raise
@@ -243,6 +249,8 @@ def list_trades(season: str, request: Request):
         cursor.close()
         connection.close()
 
+    
+
     if user["role"] != "Admin":
         own = {t for t, row in teams.items() if row["discord_id"] == user["discord_id"]}
         rows = [r for r in rows if r["proposer_team_id"] in own or r["recipient_team_id"] in own]
@@ -276,6 +284,7 @@ def propose_trade(body: TradeProposal, request: Request):
         )
         trade_id = cursor.lastrowid
         connection.commit()
+
         return _trade_out(_get_trade(cursor, trade_id), teams)
     except Exception:
         connection.rollback()

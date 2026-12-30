@@ -1,7 +1,9 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, DestroyRef, OnInit, inject, NgZone } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { UserService } from '../User/user';
 import { SeasonService } from '../services/season.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TeamService } from '../Draft/Team/team.service';
 import {
   BracketResponse, LeagueService, Match, SeasonSettings, StandingRow, apiError, formatRange, hasResult,
   refresh
@@ -21,6 +23,7 @@ import { MatchDialogComponent } from '../Schedule/match-dialog.component';
 })
 export class StandingsComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
   season = '';
   rows: StandingRow[] = [];
   settings: SeasonSettings | null = null;
@@ -39,13 +42,39 @@ export class StandingsComponent implements OnInit {
   constructor(
     private league: LeagueService,
     private seasonService: SeasonService,
-    public user: UserService
+    public user: UserService,
+    private ngZone: NgZone,
+    private teamService: TeamService,
   ) {}
 
   ngOnInit() {
     this.season = this.seasonService.active;
     this.load();
     this.loadBracket();
+
+    this.teamService.draftUpdates$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(update => {
+
+      console.log('WebSocket update received:', update);
+      console.log('Inside Angular zone:', NgZone.isInAngularZone());
+
+      switch (update.action) {
+
+        case 'pokemon_drafted':
+        case 'pokemon_removed':
+
+          this.ngZone.run(() => {
+            console.log('Refreshing draft inside Angular zone');
+            this.load();
+            this.loadBracket();
+          });
+
+        break;
+
+    }
+
+    });
   }
 
   load() {

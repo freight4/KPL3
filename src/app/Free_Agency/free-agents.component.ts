@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, DestroyRef, OnInit, inject, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Pokemon } from '../classes/Pokemon';
@@ -7,6 +7,7 @@ import { SeasonService } from '../services/season.service';
 import { apiError, formatDateTime, formatDay, refresh } from '../services/league.service';
 import { expandedTiers, filterTier, getTiers } from '../services/pokemon-search';
 import { UserService } from '../User/user';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FaSettings,
   FaStatus,
@@ -33,8 +34,11 @@ import { TradesPanelComponent } from './trades-panel.component';
   templateUrl: './free-agents.component.html'
 })
 export class FreeAgentsComponent implements OnInit {
-  private cdr = inject(ChangeDetectorRef);
 
+  
+  
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
   season = '';
   settings: FaSettings | null = null;
   status: FaStatus | null = null;
@@ -70,7 +74,8 @@ export class FreeAgentsComponent implements OnInit {
     private fa: FreeAgencyService,
     private pokedex: PokedexService,
     private seasonService: SeasonService,
-    public user: UserService
+    public user: UserService,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
@@ -88,6 +93,30 @@ export class FreeAgentsComponent implements OnInit {
     });
     this.loadSettings();
     this.load();
+
+
+    this.fa.freeAgentUpdates$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(update => {
+
+      console.log('WebSocket update received:', update);
+      console.log('Inside Angular zone:', NgZone.isInAngularZone());
+
+      switch (update.action) {
+
+        case 'pokemon_traded':
+        
+
+          this.ngZone.run(() => {
+            console.log('Refreshing draft inside Angular zone');
+            this.load();
+          });
+
+        break;
+
+    }
+
+    });
   }
 
   load(): void {

@@ -10,3 +10,189 @@
   background-color: #f1c40f;
   outline: 3px solid #e67e22;
 }
+
+
+
+/* Pokémon selection panel */
+.pokemon-panel {
+  padding: 20px;
+}
+
+.pokemon-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.pokemon-section-header h3 {
+  margin: 0 0 5px;
+}
+
+.pokemon-section-header p {
+  margin: 0;
+  font-size: 13px;
+}
+
+
+/* Search bar */
+.pokemon-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 0 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.pokemon-search input {
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.search-icon {
+  font-size: 22px;
+  opacity: 0.6;
+}
+
+/* Tier sections */
+.pokemon-tiers {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+  
+  
+}
+
+.pokemon-tier {
+  margin-bottom: 0;
+  overflow: hidden;
+}
+
+.pokemon-tier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  cursor: pointer;
+}
+
+.tier-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.tier-description {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.tier-chevron {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Pokémon grid */
+.pokemon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+
+.pokemon-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  background-color:rgba(128, 128, 128, 0.3) ;
+  border: 5px solid #ccc;
+  border-radius: 6px;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.pokemon-card:hover {
+  border-color: #f1c40f;
+}
+
+.pokemon-sprite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+}
+
+.pokemon-sprite img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.pokemon-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pokemon-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pokemon-types {
+  margin-top: 3px;
+  font-size: 11px;
+  opacity: 0.65;
+  align-items: center;
+  display: flex;
+}
+
+.pokemon-points {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+.pokemon-points strong {
+  font-size: 12px;
+}
+
+.pokemon-action {
+  flex-shrink: 0;
+}
+
+.pokemon-pick-button {
+  white-space: nowrap;
+}
+
+.pokemon-drafted {
+  opacity: 0.45;
+}
+
+.drafted-label {
+  font-size: 11px;
+  font-weight: 600;
+  align-items: center;
+  display: flex;
+}
+
+
+

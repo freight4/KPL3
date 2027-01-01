@@ -58,7 +58,7 @@
     @if (actionError) { <div class="error">{{ actionError }}</div> }
   </div>
 
-  <!-- Board -->
+<!-- Board -->
   <div class="panel">
     <h3>Draft board</h3>
     @if (boardTeams.length) {
@@ -112,49 +112,103 @@
       <button class="btn" (click)="exportDraftResults()">Export to CSV</button>
     </div>
   </div>
+<!-- Pokémon Selection -->
+<div class="panel pokemon-panel">
+  <div class="pokemon-section-header">
+    <div>
+      <h3>Pick Your Pokémon</h3>
+      <p class="muted">Search the available Pokémon and select your next pick.</p>
+    </div>
+  </div>
 
   <!-- Search -->
-  <div class="panel">
-    <h3>Pokémon</h3>
-    <div class="row">
-      <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
-             placeholder="Search Pokémon by Name or Type" style="width:50%;">
-    </div>
+  <div class="pokemon-search">
+    <span class="search-icon">⌕</span>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (input)="onSearchChange()"
+      placeholder="Search Pokémon by name or type..."
+    >
+  </div>
 
+  <!-- Tier Sections -->
+  <div class="pokemon-tiers">
     @for (tier of getTiers(); track tier) {
-      <div class="tier">
-        <div class="tier-header" (click)="toggleTier(tier)">
-          <span>{{ tier }}</span>
-          <span>{{ tierExpanded[tier] ? '▲' : '▼' }}</span>
+      <div class="tier pokemon-tier">
+
+        <div class="tier-header pokemon-tier-header"
+             (click)="toggleTier(tier)">
+
+          <div class="tier-heading">
+            <strong>{{ tier }}</strong>
+            <span class="tier-description">
+              Pokémon available in {{ tier }}
+            </span>
+          </div>
+
+          <span class="tier-chevron">
+            {{ tierExpanded[tier] ? '−' : '+' }}
+          </span>
         </div>
+
         @if (tierExpanded[tier]) {
-          <table class="league-table">
-            <thead><tr><th style="width:55%;">Pokémon</th><th>Points</th><th></th></tr></thead>
-            <tbody>
-              @for (p of getFilteredPokemonByTier(tier); track p.id) {
-                <tr [style.opacity]="isDrafted(p) ? 0.5 : 1">
-                  <td style="text-align:left;">
-                    <img [src]="p.spritePath" [alt]="p.name" width="48" height="48" style="vertical-align:middle;">
-                    <strong>{{ p.name }}</strong> – {{ p.types.join(', ') }}
-                    @if (p.isMega) { <span class="badge badge-projected">Mega</span> }
-                  </td>
-                  <td>{{ points(p) }}</td>
-                  <td>
-                    @if (isDrafted(p)) {
-                      <span class="muted" style="color:#333;">Drafted</span>
-                    } @else if (canAct) {
-                      <button class="btn btn-small btn-green" (click)="draftPokemon(p)" [disabled]="busy">
-                        Pick{{ actingForOther ? ' for ' + clockTeam?.team_name : '' }}
-                      </button>
+          <div class="pokemon-grid">
+
+            @for (p of getFilteredPokemonByTier(tier); track p.id) {
+              <div class="pokemon-card"
+                   [class.pokemon-drafted]="isDrafted(p)">
+
+                <div class="pokemon-sprite">
+                  <img
+                    [src]="p.spritePath"
+                    [alt]="p.name"
+                    loading="lazy"
+                  >
+                </div>
+
+                <div class="pokemon-info">
+                  <div class="pokemon-name">
+                    {{ p.name }}
+                    @if (p.isMega) {
+                      <span class="badge badge-projected">Mega</span>
                     }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+                  </div>
+
+                  <div class="pokemon-types">
+                    {{ p.types.join(' / ') }}
+                  </div>
+
+                  <div class="pokemon-points">
+                    <span>Points</span>
+                    <strong>{{ points(p) }}</strong>
+                  </div>
+                </div>
+
+                <div class="pokemon-action">
+                  @if (isDrafted(p)) {
+                    <span class="muted drafted-label">Drafted</span>
+                  } @else if (canAct) {
+                    <button
+                      class="btn btn-small btn-green pokemon-pick-button"
+                      (click)="draftPokemon(p)"
+                      [disabled]="busy">
+                      Pick{{ actingForOther ? ' for ' + clockTeam?.team_name : '' }}
+                    </button>
+                  }
+                </div>
+
+              </div>
+            }
+
+          </div>
         }
       </div>
     }
   </div>
+</div>
+
+
+
 
 }

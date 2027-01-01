@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, DestroyRef, OnInit, inject, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { interval, Subscription } from 'rxjs';
@@ -9,6 +9,7 @@ import { TeamService, DraftBoard, BoardPick, BoardTeam } from './Team/team.servi
 import { UserService } from '../User/user';
 import { apiError, formatDateTime, refresh } from '../services/league.service';
 import { expandedTiers, filterTier, getTiers } from '../services/pokemon-search';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FaSettings,
   FreeAgencyService,
@@ -34,9 +35,10 @@ import {
 })
 export class DraftComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
   private pollSubscription?: Subscription;
   private updatesSubscription?: Subscription;
-
+  
   pokemonPool: Pokemon[] = [];
   private byId = new Map<string, Pokemon>();
   board: DraftBoard | null = null;
@@ -60,7 +62,8 @@ export class DraftComponent implements OnInit, OnDestroy {
     private faService: FreeAgencyService,
     private pokedexService: PokedexService,
     private seasonService: SeasonService,
-    public userService: UserService
+    public userService: UserService,
+    private ngZone: NgZone
   ) {}
 
   ngOnInit(): void {
@@ -69,7 +72,29 @@ export class DraftComponent implements OnInit, OnDestroy {
     this.updatesSubscription = this.teamService.draftUpdates$.subscribe(() => this.loadBoard());
 
     this.loadSettings();
+    this.teamService.draftUpdates$
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(update => {
 
+      console.log('WebSocket update received:', update);
+      console.log('Inside Angular zone:', NgZone.isInAngularZone());
+
+      switch (update.action) {
+
+        case 'pokemon_drafted':
+        case 'pokemon_removed':
+
+          this.ngZone.run(() => {
+            console.log('Refreshing draft inside Angular zone');
+            this.loadBoard();
+            this.loadSettings();
+          });
+
+        break;
+
+    }
+
+    });
     this.pokedexService.loadPokedex().pipe(refresh(this.cdr)).subscribe({
       next: pokedex => {
         this.pokemonPool = pokedex.pokemons;

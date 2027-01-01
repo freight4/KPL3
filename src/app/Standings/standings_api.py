@@ -13,7 +13,7 @@ import math
 import random
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-
+from websocket_manager import manager
 from fastapi import APIRouter, HTTPException, Request
 
 from auth_guard import get_db_connection, require_admin, require_user
@@ -880,6 +880,8 @@ def update_settings(season: str, body: SettingsUpdate, request: Request):
         if "season_start_date" in body.model_fields_set and body.season_start_date is None:
             cursor.execute("UPDATE Season_Settings SET season_start_date = NULL WHERE draft_season = %s", (season,))
         connection.commit()
+
+
         return get_settings(cursor, season)
     except Exception:
         connection.rollback()
@@ -918,7 +920,7 @@ def get_season_teams(season: str):
 
 
 @router.get("/standings/{season}")
-def get_standings(season: str):
+async def get_standings(season: str):
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
     try:
@@ -927,6 +929,10 @@ def get_standings(season: str):
     finally:
         cursor.close()
         connection.close()
+        await manager.broadcast({
+                            "action": "pokemon_drafted"
+                
+                })
     return {"season": season, "tiebreakers": settings["tiebreakers"], "standings": rows}
 
 

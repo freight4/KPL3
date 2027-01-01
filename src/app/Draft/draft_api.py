@@ -6,6 +6,7 @@ Free Agents tab's POST /fa/swap, which knows the draft phase.
 import json
 
 from fastapi import APIRouter, HTTPException, Request
+from websocket_manager import manager
 
 from auth_guard import get_db_connection, require_admin, require_user
 from transactions import (
@@ -20,7 +21,7 @@ from transactions import (
     season_state,
     season_teams,
 )
-from websocket_manager import manager
+
 
 from .draft_schema import DraftOrderRequest, DraftPickRequest, DraftResetRequest, DraftStartRequest, DraftUndoRequest
 
@@ -89,7 +90,7 @@ def get_board(season: str):
 
 
 @router.post("/draft/order")
-def set_draft_order(body: DraftOrderRequest, request: Request):
+async def set_draft_order(body: DraftOrderRequest, request: Request):
     """Save the round-1 order. The Admin page shuffles and previews it without saving; this can be called again
     (a new shuffle, a manual reorder, other teams) until an admin presses Start draft."""
     require_admin(request, body.season)
@@ -115,6 +116,11 @@ def set_draft_order(body: DraftOrderRequest, request: Request):
             (json.dumps(body.team_ids), body.season)
         )
         connection.commit()
+
+        await manager.broadcast({
+                            "action": "pokemon_drafted"
+                
+                })
     except Exception:
         connection.rollback()
         raise
@@ -125,7 +131,7 @@ def set_draft_order(body: DraftOrderRequest, request: Request):
 
 
 @router.post("/draft/start")
-def start_draft(body: DraftStartRequest, request: Request):
+async def start_draft(body: DraftStartRequest, request: Request):
     """Admin: the official start of the draft (draft_started_at = now); picking opens. Needs a saved order, and
     the order is fixed from here on. The scheduled start (draft_scheduled_start) is only a plan and isn't changed.
     Any admin can press it from the Draft tab."""
@@ -145,6 +151,11 @@ def start_draft(body: DraftStartRequest, request: Request):
         cursor.execute("UPDATE Season_Settings SET draft_started_at = %s WHERE draft_season = %s",
                        (league_stamp(), body.season))
         connection.commit()
+
+        await manager.broadcast({
+                            "action": "pokemon_drafted"
+                
+        })
     except Exception:
         connection.rollback()
         raise
@@ -155,7 +166,7 @@ def start_draft(body: DraftStartRequest, request: Request):
 
 
 @router.post("/draft/reset")
-def reset_draft(body: DraftResetRequest, request: Request):
+async def reset_draft(body: DraftResetRequest, request: Request):
     """Admin: start the season's draft over. Deletes every roster (Team), roster change (Team_Transaction) and
     trade (Trade) of the season, and clears the draft order and its official start and end. The rules and the
     scheduled dates stay."""
@@ -183,6 +194,11 @@ def reset_draft(body: DraftResetRequest, request: Request):
             (body.season,)
         )
         connection.commit()
+
+        await manager.broadcast({
+                            "action": "pokemon_drafted"
+                
+                })
     except Exception:
         connection.rollback()
         raise
@@ -204,10 +220,27 @@ async def save_draft_pick(pick: DraftPickRequest, request: Request):
 
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
+
+    user = request.session.get("user")
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+    discord_id = user.get("discord_id")
     try:
         result = execute(cursor, pick.draft_season, actor, "pick",
                          {"pokemon_id": pick.pokemon_id, "team_id": pick.team_id})
         connection.commit()
+
+        await manager.broadcast({
+            "action": "pokemon_drafted",
+            "discord_id": discord_id,
+
+        })
+
+
     except Exception:
         connection.rollback()
         raise
@@ -228,7 +261,7 @@ async def save_draft_pick(pick: DraftPickRequest, request: Request):
 
 
 @router.post("/draft/undo")
-def undo_last_pick(body: DraftUndoRequest, request: Request):
+async def undo_last_pick(body: DraftUndoRequest, request: Request):
     """Admin: take back the most recent pick, if nothing else has happened since (it must be the season's latest
     transaction, so the board and the log stay consistent). That team is on the clock again."""
     require_admin(request, body.season)
@@ -261,6 +294,13 @@ def undo_last_pick(body: DraftUndoRequest, request: Request):
         # Undoing the last pick reopens the draft
         cursor.execute("UPDATE Season_Settings SET draft_ended_at = NULL WHERE draft_season = %s", (body.season,))
         connection.commit()
+
+
+        await manager.broadcast({
+                    "action": "pokemon_removed",
+            
+        
+        })
     except Exception:
         connection.rollback()
         raise

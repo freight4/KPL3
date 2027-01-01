@@ -16,7 +16,7 @@ import random
 from dataclasses import dataclass
 
 from fastapi import APIRouter, HTTPException, Request
-
+from websocket_manager import manager
 from auth_guard import get_db_connection, require_admin, require_coach_of, require_user
 from config import ACTIVE_SEASON
 from Standings.standings_api import (
@@ -398,7 +398,7 @@ def get_schedule(season: str):
 
 
 @router.get("/schedule/me/upcoming")
-def my_upcoming(request: Request):
+async def my_upcoming(request: Request):
     """The logged-in coach's open matches: this week and any earlier unplayed games, plus playoff games."""
     user = require_user(request, ACTIVE_SEASON)
 
@@ -415,6 +415,11 @@ def my_upcoming(request: Request):
     finally:
         cursor.close()
         connection.close()
+
+        await manager.broadcast({
+                                            "action": "schedule"
+                                
+                                })
 
     for m in mine:
         home = m["home_id"] == user["discord_id"]
